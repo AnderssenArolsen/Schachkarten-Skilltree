@@ -30,7 +30,20 @@
       margin: 0 0 25px 0;
     }
 
-    table:last-child {
+    .reihe-nebeneinander {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 25px;
+      width: max-content;
+    }
+
+    .reihe-nebeneinander table {
+      margin-bottom: 0;
+    }
+
+    .skilltree-wrap > :last-child {
       margin-bottom: 0;
     }
 
@@ -42,6 +55,9 @@
     }
     .tabelle-bb {
       background: url('Hintergruende/HintergrundBb.png') center / cover no-repeat;
+    }
+    .tabelle-neu {
+      background: url('Hintergruende/HintergrundNeu.png') center / cover no-repeat;
     }
 
     td {
@@ -124,41 +140,78 @@
       </tr>
     </table>
 
-    <!-- Tabelle 4: Bb-Karten (4 Zeilen) -->
-    <table class="tabelle-bb">
-      <tr>
-        <th colspan="7" style="text-align: center; font-size: 75px; font-weight: normal; padding-bottom: 24px;">
-          Bot-Bezwinger
-        </th>
-      </tr>
-      <tr>
-        <td style="width: 150px;"> <img src="Kartenbilder/Bb1.jpg" alt="BB1"> </td>
-        <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/Bb2.jpg" alt="BB1"> </td>
-        <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/Bb3.jpg" alt="BB1"> </td>
-        <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/Bb4.jpg" alt="BB1"> </td>
-      </tr>
-      <tr>
-        <td style="width: 150px;"> <img src="Kartenbilder/Bb5.jpg" alt="BB1"> </td>
-        <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/Bb6.jpg" alt="BB1"> </td>
-        <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/Bb7.jpg" alt="BB1"> </td>
-        <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/Bb8.jpg" alt="BB1"> </td>
-      </tr>
-      <tr>
-        <td style="width: 150px;"> <img src="Kartenbilder/Bb9.jpg" alt="BB1"> </td>
-        <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/Bb10.jpg" alt="BB1"> </td>
-        <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/Bb11.jpg" alt="BB1"> </td>
-        <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/Bb12.jpg" alt="BB1"> </td>
-      </tr>
-    </table>
+    <!-- Doppelreihe: Tabelle 4 (Bb-Karten, 4 Zeilen) links, Tabelle 5 (neu, 4 Zeilen) rechts -->
+    <div class="reihe-nebeneinander">
+      <table class="tabelle-bb">
+        <tr>
+          <th colspan="7" style="text-align: center; font-size: 75px; font-weight: normal; padding-bottom: 24px;">
+            Bot-Bezwinger
+          </th>
+        </tr>
+        <tr>
+          <td style="width: 150px;"> <img src="Kartenbilder/Bb1.jpg" alt="BB1"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Bb2.jpg" alt="BB2"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Bb3.jpg" alt="BB3"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Bb4.jpg" alt="BB4"> </td>
+        </tr>
+        <tr>
+          <td style="width: 150px;"> <img src="Kartenbilder/Bb5.jpg" alt="BB5"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Bb6.jpg" alt="BB6"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Bb7.jpg" alt="BB7"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Bb8.jpg" alt="BB8"> </td>
+        </tr>
+        <tr>
+          <td style="width: 150px;"> <img src="Kartenbilder/Bb9.jpg" alt="BB9"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Bb10.jpg" alt="BB10"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Bb11.jpg" alt="BB11"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Bb12.jpg" alt="BB12"> </td>
+        </tr>
+      </table>
+
+      <table class="tabelle-neu">
+        <tr>
+          <th colspan="7" style="text-align: center; font-size: 75px; font-weight: normal; padding-bottom: 24px;">
+            Neuer Bereich
+          </th>
+        </tr>
+        <tr>
+          <td style="width: 150px;"> <img src="Kartenbilder/Neu1.jpg" alt="Neu1"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Neu2.jpg" alt="Neu2"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Neu3.jpg" alt="Neu3"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Neu4.jpg" alt="Neu4"> </td>
+        </tr>
+        <tr>
+          <td style="width: 150px;"> <img src="Kartenbilder/Neu5.jpg" alt="Neu5"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Neu6.jpg" alt="Neu6"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Neu7.jpg" alt="Neu7"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Neu8.jpg" alt="Neu8"> </td>
+        </tr>
+        <tr>
+          <td style="width: 150px;"> <img src="Kartenbilder/Neu9.jpg" alt="Neu9"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Neu10.jpg" alt="Neu10"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Neu11.jpg" alt="Neu11"> </td>
+          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
+          <td style="width: 150px;"> <img src="Kartenbilder/Neu12.jpg" alt="Neu12"> </td>
+        </tr>
+      </table>
+    </div>
   </div>
 </body>
 </html>
