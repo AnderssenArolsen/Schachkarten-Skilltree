@@ -2,33 +2,42 @@
 <html lang="de">
 <head>
   <meta name="viewport" content="initial-scale=1.0">
+  <meta charset="UTF-8">
+  <title>Kartenübersicht</title>
   <style>
-    body {
-      background: url('Hintergrund.png') center / cover fixed no-repeat;
+    html {
+      min-height: 100%;
     }
-    
+
+    body {
+      margin: 0;
+      display: inline-block;
+      min-width: 100%;
+      min-height: 100vh;
+      background-color: #ffffff;
+      background-image: url('Hintergrund.png');
+      background-position: top left;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      background-attachment: scroll;
+    }
+
     table {
       border-spacing: 25px;
       table-layout: fixed;
       border-collapse: separate;
       width: max-content;
-      margin: 40px;    
+      margin: 40px;
     }
-    
+
     td img {
+      width: 100%;
       height: auto;
       display: block;
     }
   </style>
-  <meta charset="UTF-8">
-  <title>Kartenübersicht</title>
 </head>
-
-
-
-  
 <body>
-  
   <table>
     <tr>  <!-- Zeile 1 -->
       <th colspan="17" style="text-align: center; font-size: 200px; font-weight: bold; padding-bottom: 8px;">
@@ -40,8 +49,8 @@
         Des SV Anderssen Bad Arolsen
       </th>
     </tr>
-      <tr style="height: 50px;">  <!-- Abstandshalter -->  </tr>   
-      <tr>  <!-- Zeile 3 --> 
+    <tr style="height: 50px;">  <!-- Abstandshalter --></tr>
+    <tr>  <!-- Zeile 3 -->
       <td style="width: 150px;"> <img src="Kartenbilder/WL/WL1.jpg" alt="WL1"> </td>
       <td style="width: 300px;"> </td>
       <td style="width: 150px;"> <img src="Kartenbilder/WL/WL2.jpg" alt="WL2"> </td>
@@ -56,8 +65,8 @@
       <td style="width: 300px;"> </td>
       <td style="width: 150px;"> <img src="Kartenbilder/WL/WL7.jpg" alt="WL7"> </td>
     </tr>
-    <tr style="height: 50px;">  <!-- Abstandshalter -->  </tr>   
-    <tr>  <!-- Zeile 4 -->              
+    <tr style="height: 50px;">  <!-- Abstandshalter --></tr>
+    <tr>  <!-- Zeile 4 -->
       <td style="width: 150px;"> <img src="Kartenbilder/OK1.jpg" alt="Kartenbild 1"> </td>
       <td style="width: 300px;"> <img src="PfeilR.png" alt="Pfeil" title="123"> </td>
       <td style="width: 150px;"> <img src="Kartenbilder/OK0.jpg" alt="OK2"> </td>
@@ -76,7 +85,7 @@
       <td style="width: 300px;"> <img src="PfeilR.png" alt="Pfeil" title="123"> </td>
       <td style="width: 150px;"> <img src="Kartenbilder/OK0.jpg" alt="OK9"> </td>
     </tr>
-    <tr style="height: 430px;">               <!-- Zeile 5 -->
+    <tr style="height: 430px;"> <!-- Zeile 5 -->
       <td style="width: 150px;"> <img src="Kartenbilder/Bb0.jpg" alt="BB1"> </td>
       <td style="width: 300px;"> <img src="PfeilR.png" alt="Pfeil" title="123"> </td>
       <td style="width: 150px;"> <img src="Kartenbilder/Bb0.jpg" alt="BB1"> </td>
@@ -85,7 +94,7 @@
       <td style="width: 300px;"> <img src="PfeilR.png" alt="Pfeil" title="123"> </td>
       <td style="width: 150px;"> <img src="Kartenbilder/Bb0.jpg" alt="BB1"> </td>
     </tr>
-    <tr style="height: 430px;">             <!-- Zeile 6 -->
+    <tr style="height: 430px;"> <!-- Zeile 6 -->
       <td style="width: 150px;"> <img src="Kartenbilder/Bb0.jpg" alt="BB1"> </td>
       <td style="width: 300px;"> <img src="PfeilR.png" alt="Pfeil" title="123"> </td>
       <td style="width: 150px;"> <img src="Kartenbilder/Bb0.jpg" alt="BB1"> </td>
@@ -94,7 +103,7 @@
       <td style="width: 300px;"> <img src="PfeilR.png" alt="Pfeil" title="123"> </td>
       <td style="width: 150px;"> <img src="Kartenbilder/Bb0.jpg" alt="BB1"> </td>
     </tr>
-    <tr>               <!-- Zeile 7 -->
+    <tr> <!-- Zeile 7 -->
       <td style="width: 150px;"> <img src="Kartenbilder/Bb0.jpg" alt="BB1"> </td>
       <td style="width: 300px;"> <img src="PfeilR.png" alt="Pfeil" title="123"> </td>
       <td style="width: 150px;"> <img src="Kartenbilder/Bb0.jpg" alt="BB1"> </td>
