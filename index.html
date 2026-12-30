@@ -37,6 +37,9 @@
     .tabelle-ok {
       background: url('Kartenbilder/WL/WL1.jpg') center / cover no-repeat;
     }
+    .tabelle-bb {
+      background: url('HintergrundBb.png') center / cover no-repeat;
+    }
 
     td {
       background: transparent;
@@ -53,7 +56,7 @@
 <body>
   <div class="skilltree-wrap">
     <!-- Tabelle 1: Titel -->
-    <table>
+    <table class="tabelle-kopf">
       <tr>
         <th colspan="17" style="text-align: center; font-size: 130px; font-weight: bold; padding-bottom: 8px;">
           Schach-Skilltree
@@ -67,7 +70,7 @@
     </table>
 
     <!-- Tabelle 2: WL-Karten (1 Zeile) -->
-    <table>
+    <table class="tabelle-wl">
       <tr>
         <td style="width: 150px;"> <img src="Kartenbilder/WL/WL1.jpg" alt="WL1"> </td>
         <td style="width: 300px;"> </td>
@@ -109,7 +112,7 @@
     </table>
 
     <!-- Tabelle 4: Bb-Karten (4 Zeilen) -->
-    <table>
+    <table class="tabelle-bb">
       <tr>
         <td style="width: 150px;"> <img src="Kartenbilder/Bb0.jpg" alt="BB1"> </td>
         <td style="width: 300px;"> <img src="PfeilR.png" alt="Pfeil" title="123"> </td>
