@@ -18,129 +18,127 @@
       --gap-mobile: 14px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
-      margin: 0;
-      padding: 0;
+      margin: 0; padding: 0;
       background-color: var(--bg-color);
       color: var(--text-color);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       min-height: 100vh;
     }
 
-    /* Hauptbereich – wird beim Zoomen einer Karte weichgezeichnet */
     .page-content {
-      max-width: 1240px;
-      margin: 0 auto;
+      max-width: 1240px; margin: 0 auto;
       padding: 36px 24px 64px;
-      transition: filter 0.32s ease, transform 0.32s ease, opacity 0.32s ease;
+      transition: filter 0.32s ease, transform 0.32s ease;
     }
 
     body.has-active-card .page-content {
       filter: blur(7px) brightness(0.88);
       transform: scale(0.99);
       pointer-events: none;
-      user-select: none;
     }
 
-    /* Kopfbereich */
-    .skilltree-header {
+    .skilltree-header { text-align: center; margin-bottom: 30px; }
+    .skilltree-header h1 { margin: 0 0 8px 0; font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 800; }
+    .skilltree-header p { margin: 0; font-size: clamp(1.1rem, 2.8vw, 1.9rem); color: var(--subtext-color); }
+
+    /* Login-Bereich */
+    .login-box {
       text-align: center;
-      margin-bottom: 40px;
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin: 0 auto 40px;
+      max-width: 400px;
     }
 
-    .skilltree-header h1 {
-      margin: 0 0 8px 0;
-      font-size: clamp(2rem, 5vw, 3.6rem);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
+    .login-box input {
+      padding: 12px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 70%;
+      margin-right: 8px;
     }
 
-    .skilltree-header p {
-      margin: 0;
-      font-size: clamp(1.1rem, 2.8vw, 1.9rem);
-      font-weight: 400;
-      color: var(--subtext-color);
+    .login-box button {
+      padding: 12px 20px;
+      font-size: 1rem;
+      background: #18181b;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
     }
 
-    /* Kartenraster: Smartphone Hochformat = 2 Spalten */
     .karten-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: var(--gap-mobile);
     }
 
-    /* Smartphone Querformat & Desktop = 6 Spalten */
     @media (min-width: 560px) and (orientation: landscape), (min-width: 768px) {
-      .karten-grid {
-        grid-template-columns: repeat(6, 1fr);
-        gap: var(--gap-desktop);
-      }
+      .karten-grid { grid-template-columns: repeat(6, 1fr); gap: var(--gap-desktop); }
     }
 
-    /* Einzelne Karte auf dem Tisch */
     .karte-slot {
       position: relative;
       cursor: zoom-in;
       border-radius: 10px;
-      transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
-      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.22s ease;
     }
 
-    .karte-slot:hover {
-      transform: translateY(-4px);
-    }
+    .karte-slot.locked { cursor: pointer; }
+    .karte-slot:hover:not(.locked) { transform: translateY(-4px); }
 
     .karte-slot img {
-      width: 100%;
-      height: auto;
-      display: block;
+      width: 100%; height: auto; display: block;
       border-radius: 10px;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
       background-color: #e4e4e7;
     }
 
-    .karte-slot.is-hidden-source {
+    .karte-slot.is-hidden-source { opacity: 0; }
+
+    /* Schloss-Overlay für gesperrte Karten */
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 2rem;
       opacity: 0;
+      transition: opacity 0.2s ease;
     }
 
-    /* Overlay für die vergrößerte Karte */
+    .karte-slot.locked:hover .lock-overlay { opacity: 1; }
+
     .zoom-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
+      position: fixed; inset: 0; z-index: 1000;
       background: rgba(15, 15, 20, 0.28);
-      opacity: 0;
-      pointer-events: none;
+      opacity: 0; pointer-events: none;
       transition: opacity 0.3s ease;
     }
 
-    .zoom-overlay.is-open {
-      opacity: 1;
-      pointer-events: auto;
-      cursor: zoom-out;
-    }
+    .zoom-overlay.is-open { opacity: 1; pointer-events: auto; cursor: zoom-out; }
 
-    /* Animierter Klon der aktiven Karte */
     .zoomed-card-clone {
-      position: fixed;
-      z-index: 1001;
-      margin: 0;
+      position: fixed; z-index: 1001;
       border-radius: 14px;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
-      cursor: zoom-out;
-      object-fit: contain;
+      cursor: zoom-out; object-fit: contain;
       transition:
         top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
         left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
         width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-        height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-        border-radius 0.34s ease;
-      -webkit-tap-highlight-color: transparent;
+        height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
   </style>
 </head>
@@ -152,51 +150,59 @@
       <p>Des SV Anderssen Bad Arolsen</p>
     </header>
 
-    <section class="karten-grid" id="kartenGrid" aria-label="Alle Schachkarten">
-      <!-- Aufgedeckte Karten (Reihenfolge: E -> OK -> Bb -> WL) -->
-      <div class="karte-slot" data-card="E1" data-unlocked="true"><img src="Karten/Aufgedeckt/E1.jpg" alt="E1"></div>
-      <div class="karte-slot" data-card="E3" data-unlocked="true"><img src="Karten/Aufgedeckt/E3.jpg" alt="E3"></div>
-      <div class="karte-slot" data-card="OK1" data-unlocked="true"><img src="Karten/Aufgedeckt/OK1.jpg" alt="OK1"></div>
+    <!-- Einfacher Login -->
+    <div class="login-box">
+      <input type="text" id="playerName" placeholder="Name eingeben...">
+      <button onclick="loadPlayerData()">Laden</button>
+      <p id="currentUserDisplay" style="margin-top: 10px; font-weight: bold;"></p>
+    </div>
 
-      <!-- Zugedeckte Karten (Reihenfolge: E -> OK -> Bb -> WL) -->
-      <div class="karte-slot" data-card="E2" data-unlocked="false"><img src="Karten/Zugedeckt/E2.jpg" alt="E2"></div>
+    <!-- Karten-Grid -->
+    <section class="karten-grid" id="kartenGrid">
+      <!-- E-Karten -->
+      <div class="karte-slot locked" data-card="E1"><img src="Karten/Zugedeckt/E1.jpg" alt="E1"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="E2"><img src="Karten/Zugedeckt/E2.jpg" alt="E2"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="E3"><img src="Karten/Zugedeckt/E3.jpg" alt="E3"><div class="lock-overlay">🔒</div></div>
 
-      <div class="karte-slot" data-card="OK2" data-unlocked="false"><img src="Karten/Zugedeckt/OK2.jpg" alt="OK2"></div>
-      <div class="karte-slot" data-card="OK3" data-unlocked="false"><img src="Karten/Zugedeckt/OK3.jpg" alt="OK3"></div>
-      <div class="karte-slot" data-card="OK4" data-unlocked="false"><img src="Karten/Zugedeckt/OK4.jpg" alt="OK4"></div>
-      <div class="karte-slot" data-card="OK5" data-unlocked="false"><img src="Karten/Zugedeckt/OK5.jpg" alt="OK5"></div>
-      <div class="karte-slot" data-card="OK6" data-unlocked="false"><img src="Karten/Zugedeckt/OK6.jpg" alt="OK6"></div>
-      <div class="karte-slot" data-card="OK7" data-unlocked="false"><img src="Karten/Zugedeckt/OK7.jpg" alt="OK7"></div>
-      <div class="karte-slot" data-card="OK8" data-unlocked="false"><img src="Karten/Zugedeckt/OK8.jpg" alt="OK8"></div>
-      <div class="karte-slot" data-card="OK9" data-unlocked="false"><img src="Karten/Zugedeckt/OK9.jpg" alt="OK9"></div>
+      <!-- OK-Karten -->
+      <div class="karte-slot locked" data-card="OK1"><img src="Karten/Zugedeckt/OK1.jpg" alt="OK1"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="OK2"><img src="Karten/Zugedeckt/OK2.jpg" alt="OK2"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="OK3"><img src="Karten/Zugedeckt/OK3.jpg" alt="OK3"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="OK4"><img src="Karten/Zugedeckt/OK4.jpg" alt="OK4"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="OK5"><img src="Karten/Zugedeckt/OK5.jpg" alt="OK5"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="OK6"><img src="Karten/Zugedeckt/OK6.jpg" alt="OK6"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="OK7"><img src="Karten/Zugedeckt/OK7.jpg" alt="OK7"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="OK8"><img src="Karten/Zugedeckt/OK8.jpg" alt="OK8"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="OK9"><img src="Karten/Zugedeckt/OK9.jpg" alt="OK9"><div class="lock-overlay">🔒</div></div>
 
-      <div class="karte-slot" data-card="Bb1" data-unlocked="false"><img src="Karten/Zugedeckt/Bb1.jpg" alt="Bb1"></div>
-      <div class="karte-slot" data-card="Bb2" data-unlocked="false"><img src="Karten/Zugedeckt/Bb2.jpg" alt="Bb2"></div>
-      <div class="karte-slot" data-card="Bb3" data-unlocked="false"><img src="Karten/Zugedeckt/Bb3.jpg" alt="Bb3"></div>
-      <div class="karte-slot" data-card="Bb4" data-unlocked="false"><img src="Karten/Zugedeckt/Bb4.jpg" alt="Bb4"></div>
-      <div class="karte-slot" data-card="Bb5" data-unlocked="false"><img src="Karten/Zugedeckt/Bb5.jpg" alt="Bb5"></div>
-      <div class="karte-slot" data-card="Bb6" data-unlocked="false"><img src="Karten/Zugedeckt/Bb6.jpg" alt="Bb6"></div>
-      <div class="karte-slot" data-card="Bb7" data-unlocked="false"><img src="Karten/Zugedeckt/Bb7.jpg" alt="Bb7"></div>
-      <div class="karte-slot" data-card="Bb8" data-unlocked="false"><img src="Karten/Zugedeckt/Bb8.jpg" alt="Bb8"></div>
-      <div class="karte-slot" data-card="Bb9" data-unlocked="false"><img src="Karten/Zugedeckt/Bb9.jpg" alt="Bb9"></div>
-      <div class="karte-slot" data-card="Bb10" data-unlocked="false"><img src="Karten/Zugedeckt/Bb10.jpg" alt="Bb10"></div>
-      <div class="karte-slot" data-card="Bb11" data-unlocked="false"><img src="Karten/Zugedeckt/Bb11.jpg" alt="Bb11"></div>
-      <div class="karte-slot" data-card="Bb12" data-unlocked="false"><img src="Karten/Zugedeckt/Bb12.jpg" alt="Bb12"></div>
+      <!-- Bb-Karten -->
+      <div class="karte-slot locked" data-card="Bb1"><img src="Karten/Zugedeckt/Bb1.jpg" alt="Bb1"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="Bb2"><img src="Karten/Zugedeckt/Bb2.jpg" alt="Bb2"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="Bb3"><img src="Karten/Zugedeckt/Bb3.jpg" alt="Bb3"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="Bb4"><img src="Karten/Zugedeckt/Bb4.jpg" alt="Bb4"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="Bb5"><img src="Karten/Zugedeckt/Bb5.jpg" alt="Bb5"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="Bb6"><img src="Karten/Zugedeckt/Bb6.jpg" alt="Bb6"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="Bb7"><img src="Karten/Zugedeckt/Bb7.jpg" alt="Bb7"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="Bb8"><img src="Karten/Zugedeckt/Bb8.jpg" alt="Bb8"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="Bb9"><img src="Karten/Zugedeckt/Bb9.jpg" alt="Bb9"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="Bb10"><img src="Karten/Zugedeckt/Bb10.jpg" alt="Bb10"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="Bb11"><img src="Karten/Zugedeckt/Bb11.jpg" alt="Bb11"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="Bb12"><img src="Karten/Zugedeckt/Bb12.jpg" alt="Bb12"><div class="lock-overlay">🔒</div></div>
 
-      <div class="karte-slot" data-card="WL1" data-unlocked="false"><img src="Karten/Zugedeckt/WL1.jpg" alt="WL1"></div>
-      <div class="karte-slot" data-card="WL2" data-unlocked="false"><img src="Karten/Zugedeckt/WL2.jpg" alt="WL2"></div>
-      <div class="karte-slot" data-card="WL3" data-unlocked="false"><img src="Karten/Zugedeckt/WL3.jpg" alt="WL3"></div>
-      <div class="karte-slot" data-card="WL4" data-unlocked="false"><img src="Karten/Zugedeckt/WL4.jpg" alt="WL4"></div>
-      <div class="karte-slot" data-card="WL5" data-unlocked="false"><img src="Karten/Zugedeckt/WL5.jpg" alt="WL5"></div>
-      <div class="karte-slot" data-card="WL6" data-unlocked="false"><img src="Karten/Zugedeckt/WL6.jpg" alt="WL6"></div>
-      <div class="karte-slot" data-card="WL7" data-unlocked="false"><img src="Karten/Zugedeckt/WL7.jpg" alt="WL7"></div>
+      <!-- WL-Karten -->
+      <div class="karte-slot locked" data-card="WL1"><img src="Karten/Zugedeckt/WL1.jpg" alt="WL1"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="WL2"><img src="Karten/Zugedeckt/WL2.jpg" alt="WL2"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="WL3"><img src="Karten/Zugedeckt/WL3.jpg" alt="WL3"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="WL4"><img src="Karten/Zugedeckt/WL4.jpg" alt="WL4"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="WL5"><img src="Karten/Zugedeckt/WL5.jpg" alt="WL5"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="WL6"><img src="Karten/Zugedeckt/WL6.jpg" alt="WL6"><div class="lock-overlay">🔒</div></div>
+      <div class="karte-slot locked" data-card="WL7"><img src="Karten/Zugedeckt/WL7.jpg" alt="WL7"><div class="lock-overlay">🔒</div></div>
     </section>
   </main>
 
-  <div class="zoom-overlay" id="zoomOverlay" aria-hidden="true"></div>
+  <div class="zoom-overlay" id="zoomOverlay"></div>
 
   <script>
-    // Firebase Konfiguration (Schachkarten-Skilltree)
     const firebaseConfig = {
       apiKey: "AIzaSyBe6o5aRfDsMltlckQLAC2xxfWolNmNdzs",
       authDomain: "schachkarten-arolsen.firebaseapp.com",
@@ -206,9 +212,12 @@
       appId: "1:310973890066:web:7f8c1d1ff881c4db07e2cb"
     };
 
-    // Firebase initialisieren
-    const app = firebase.initializeApp(firebaseConfig);
+    firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
+
+    let currentPlayer = null;
+    let unlockedCards = [];
+    const MASTER_PASS = "Schach";
 
     const overlay = document.getElementById('zoomOverlay');
     const slots = document.querySelectorAll('.karte-slot');
@@ -217,6 +226,74 @@
     let activeClone = null;
     let isAnimating = false;
 
+    // Login und Daten aus Firestore laden
+    async function loadPlayerData() {
+      const nameInput = document.getElementById('playerName').value.trim();
+      if (!nameInput) return;
+
+      currentPlayer = nameInput;
+      document.getElementById('currentUserDisplay').textContent = "Spieler: " + currentPlayer;
+
+      const docRef = db.collection("players").doc(currentPlayer);
+
+      try {
+        const doc = await docRef.get();
+        if (doc.exists) {
+          unlockedCards = doc.data().unlocked || [];
+        } else {
+          // Erstelle neuen Spieler mit E1 als Startkarte
+          unlockedCards = ["E1"];
+          await docRef.set({ unlocked: unlockedCards });
+        }
+        updateUI();
+      } catch (e) {
+        console.error("Fehler beim Laden:", e);
+      }
+    }
+
+    function updateUI() {
+      slots.forEach(slot => {
+        const cardId = slot.getAttribute('data-card');
+        const img = slot.querySelector('img');
+        const isUnlocked = unlockedCards.includes(cardId);
+
+        if (isUnlocked) {
+          img.src = `Karten/Aufgedeckt/${cardId}.jpg`;
+          slot.classList.remove('locked');
+        } else {
+          img.src = `Karten/Zugedeckt/${cardId}.jpg`;
+          slot.classList.add('locked');
+        }
+      });
+    }
+
+    // Karte freischalten
+    async function unlockCard(cardId) {
+      if (!currentPlayer) {
+        alert("Bitte gib zuerst oben deinen Namen ein!");
+        return;
+      }
+
+      const pass = prompt("Gib das Codewort ein, um die Karte aufzudecken:");
+      if (pass === MASTER_PASS) {
+        if (!unlockedCards.includes(cardId)) {
+          unlockedCards.push(cardId);
+          try {
+            await db.collection("players").doc(currentPlayer).update({
+              unlocked: unlockedCards
+            });
+            updateUI();
+            alert("Karte freigeschaltet!");
+          } catch (e) {
+            console.error("Fehler beim Speichern:", e);
+          }
+        }
+      } else if (pass !== null) {
+        alert("Falsches Codewort!");
+      }
+    }
+
+    // Zoom Logik
     function getTargetRect(sourceImg) {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -225,8 +302,8 @@
       const maxWidth = vw - padding * 2;
       const maxHeight = vh - padding * 2;
 
-      const natW = sourceImg.naturalWidth || sourceImg.offsetWidth || 300;
-      const natH = sourceImg.naturalHeight || sourceImg.offsetHeight || 420;
+      const natW = sourceImg.naturalWidth || 300;
+      const natH = sourceImg.naturalHeight || 420;
       const ratio = natW / natH;
 
       let targetW = maxWidth;
@@ -238,8 +315,7 @@
       }
 
       return {
-        width: targetW,
-        height: targetH,
+        width: targetW, height: targetH,
         left: (vw - targetW) / 2,
         top: (vh - targetH) / 2
       };
@@ -247,6 +323,13 @@
 
     function openCard(slot) {
       if (isAnimating || activeClone) return;
+
+      const cardId = slot.getAttribute('data-card');
+      if (slot.classList.contains('locked')) {
+        unlockCard(cardId);
+        return;
+      }
+
       const img = slot.querySelector('img');
       if (!img) return;
 
@@ -265,11 +348,8 @@
       slot.classList.add('is-hidden-source');
       document.body.classList.add('has-active-card');
       overlay.classList.add('is-open');
-      overlay.setAttribute('aria-hidden', 'false');
 
       activeClone = clone;
-
-      // Reflow erzwingen
       clone.getBoundingClientRect();
 
       const target = getTargetRect(img);
@@ -280,9 +360,7 @@
 
       clone.addEventListener('click', closeCard);
 
-      setTimeout(() => {
-        isAnimating = false;
-      }, 360);
+      setTimeout(() => { isAnimating = false; }, 360);
     }
 
     function closeCard() {
@@ -294,7 +372,6 @@
 
       document.body.classList.remove('has-active-card');
       overlay.classList.remove('is-open');
-      overlay.setAttribute('aria-hidden', 'true');
 
       activeClone.style.top = rect.top + 'px';
       activeClone.style.left = rect.left + 'px';
@@ -318,12 +395,6 @@
     });
 
     overlay.addEventListener('click', closeCard);
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && activeClone) {
-        closeCard();
-      }
-    });
 
     window.addEventListener('resize', () => {
       if (!activeClone || !activeSlot) return;
