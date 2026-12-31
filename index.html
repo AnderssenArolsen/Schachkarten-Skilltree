@@ -51,7 +51,7 @@
       gap: 12px;
       align-items: center;
       margin: 0 auto 24px;
-      max-width: 1080px;
+      max-width: 1140px;
     }
 
     .filter-group {
@@ -59,6 +59,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
+      align-items: center;
     }
 
     .filter-btn {
@@ -85,6 +86,18 @@
       border-color: #18181b;
     }
 
+    .trainer-btn {
+      background: #eef2ff;
+      color: #1e1b4b;
+      border-color: #6366f1;
+    }
+
+    .trainer-btn.is-active {
+      background: #3730a3;
+      color: #fff;
+      border-color: #3730a3;
+    }
+
     /* Login-Bereich */
     .login-box {
       text-align: center;
@@ -93,7 +106,7 @@
       border-radius: 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
       margin: 0 auto 40px;
-      max-width: 400px;
+      max-width: 440px;
     }
 
     .login-box input {
@@ -132,7 +145,8 @@
       transition: transform 0.22s ease;
     }
 
-    .karte-slot.is-filtered-out {
+    .karte-slot.is-filtered-out,
+    .karte-slot.is-hidden-by-trainer {
       display: none;
     }
 
@@ -245,6 +259,198 @@
       color: #27272a;
     }
 
+    /* Trainer-Passwort-Modal */
+    .trainer-auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background: rgba(15, 15, 20, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .trainer-auth-overlay.is-open {
+      display: flex;
+    }
+
+    .trainer-auth-box {
+      background: #fff;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    .trainer-auth-box h3 {
+      margin: 0 0 12px 0;
+      font-size: 1.3rem;
+    }
+
+    .trainer-auth-box input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 16px;
+    }
+
+    .trainer-auth-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .trainer-auth-actions button {
+      padding: 10px 18px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .trainer-auth-actions .btn-primary {
+      background: #18181b;
+      color: #fff;
+    }
+
+    .trainer-auth-actions .btn-secondary {
+      background: #e4e4e7;
+      color: #27272a;
+    }
+
+    /* Trainerbereich (Admin-Tabelle) */
+    .trainer-panel {
+      display: none;
+      background: #fff;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 24px;
+      margin: 0 auto 36px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .trainer-panel.is-open {
+      display: block;
+    }
+
+    .trainer-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .trainer-header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .trainer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .trainer-controls input {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      min-width: 220px;
+    }
+
+    .trainer-controls button,
+    .trainer-footer button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-load-child {
+      background: #27272a;
+      color: #fff;
+    }
+
+    .btn-save-child {
+      background: #166534;
+      color: #fff;
+    }
+
+    .btn-close-trainer {
+      background: #e4e4e7;
+      color: #18181b;
+    }
+
+    .trainer-status {
+      font-size: 0.92rem;
+      color: #3f3f46;
+      margin-bottom: 14px;
+    }
+
+    .trainer-table-wrap {
+      max-height: 460px;
+      overflow: auto;
+      border: 1px solid #e4e4e7;
+      border-radius: 10px;
+    }
+
+    table.trainer-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    table.trainer-table th,
+    table.trainer-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e4e4e7;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    table.trainer-table th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      z-index: 1;
+      font-weight: 700;
+    }
+
+    .choice-group {
+      display: inline-flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .choice-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .trainer-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
     /* Countdown & Sparkle Effekte */
     .countdown-overlay {
       position: fixed;
@@ -306,12 +512,13 @@
         <button type="button" class="filter-btn" data-status-filter="unlocked" aria-pressed="false">Aufgedeckt</button>
         <button type="button" class="filter-btn" data-status-filter="locked" aria-pressed="false">Zugedeckt</button>
       </div>
-      <div class="filter-group" role="group" aria-label="Setfilter">
+      <div class="filter-group" role="group" aria-label="Setfilter und Trainerbereich">
         <button type="button" class="filter-btn is-active" data-set-filter="Bb" aria-pressed="true">Botbezwinger</button>
         <button type="button" class="filter-btn is-active" data-set-filter="E" aria-pressed="true">Event</button>
         <button type="button" class="filter-btn is-active" data-set-filter="OK" aria-pressed="true">Online-Kämpfer</button>
         <button type="button" class="filter-btn is-active" data-set-filter="Tt" aria-pressed="true">Taktiktraining</button>
         <button type="button" class="filter-btn is-active" data-set-filter="WL" aria-pressed="true">Wettkampf &amp; Liga</button>
+        <button type="button" class="filter-btn trainer-btn" id="trainerToggleBtn" onclick="openTrainerAuth()">Trainerbereich</button>
       </div>
     </nav>
 
@@ -321,6 +528,42 @@
       <button type="button" onclick="loadPlayerData()">Laden</button>
       <p id="currentUserDisplay" style="margin-top: 10px; font-weight: bold;"></p>
     </div>
+
+    <!-- Trainerbereich (nur nach Masterpasswort sichtbar) -->
+    <section class="trainer-panel" id="trainerPanel" aria-label="Trainerbereich">
+      <div class="trainer-header">
+        <h2>Trainerbereich – Kartensichtbarkeit pro Kind</h2>
+        <button type="button" class="btn-close-trainer" onclick="closeTrainerPanel()">Schließen</button>
+      </div>
+
+      <div class="trainer-controls">
+        <input type="text" id="trainerChildName" placeholder="Name des Kindes eingeben...">
+        <button type="button" class="btn-load-child" onclick="loadTrainerChild()">Kind laden</button>
+        <button type="button" class="btn-save-child" onclick="saveTrainerChildVisibility()">Speichern</button>
+      </div>
+
+      <div class="trainer-status" id="trainerStatus">
+        Bitte einen Kind-Namen laden, um die Karten dauerhaft ein- oder auszublenden.
+      </div>
+
+      <div class="trainer-table-wrap">
+        <table class="trainer-table">
+          <thead>
+            <tr>
+              <th>Karte</th>
+              <th>Set</th>
+              <th>Freischaltstatus</th>
+              <th>Sichtbarkeit für das Kind</th>
+            </tr>
+          </thead>
+          <tbody id="trainerTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="trainer-footer">
+        <button type="button" class="btn-save-child" onclick="saveTrainerChildVisibility()">Speichern</button>
+      </div>
+    </section>
 
     <!-- Karten-Grid -->
     <section class="karten-grid" id="kartenGrid">
@@ -382,6 +625,18 @@
     </section>
   </main>
 
+  <!-- Trainer-Passwort-Modal -->
+  <div class="trainer-auth-overlay" id="trainerAuthOverlay">
+    <div class="trainer-auth-box">
+      <h3>Trainerbereich</h3>
+      <input type="password" id="trainerPassInput" placeholder="Masterpasswort eingeben...">
+      <div class="trainer-auth-actions">
+        <button type="button" class="btn-primary" onclick="verifyTrainerPassword()">Öffnen</button>
+        <button type="button" class="btn-secondary" onclick="closeTrainerAuth()">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
   <div class="zoom-overlay" id="zoomOverlay"></div>
 
   <!-- Passwort-Feld direkt unterhalb der vergrößerten zugedeckten Karte -->
@@ -407,9 +662,24 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
+    const SET_NAMES = {
+      Bb: "Botbezwinger",
+      E: "Event",
+      OK: "Online-Kämpfer",
+      Tt: "Taktiktraining",
+      WL: "Wettkampf & Liga"
+    };
+
     let currentPlayer = null;
     let unlockedCards = [];
+    let hiddenCards = [];
     let isUnlocking = false;
+
+    // Trainerbereich-Zustand
+    let trainerAuthenticated = false;
+    let trainerChildName = null;
+    let trainerChildUnlocked = [];
+    let trainerChildHidden = [];
 
     // Filterzustand
     let statusFilter = 'all'; // 'all' | 'unlocked' | 'locked'
@@ -426,6 +696,11 @@
     const zoomUnlockPanel = document.getElementById('zoomUnlockPanel');
     const zoomPassInput = document.getElementById('zoomPassInput');
     const slots = document.querySelectorAll('.karte-slot');
+
+    const ALL_CARD_IDS = Array.from(slots).map((slot) => ({
+      id: slot.getAttribute('data-card') || '',
+      set: slot.getAttribute('data-set') || ''
+    }));
 
     let activeSlot = null;
     let activeClone = null;
@@ -468,6 +743,7 @@
       slots.forEach((slot) => {
         const cardId = slot.getAttribute('data-card') || '';
         const setCode = slot.getAttribute('data-set') || '';
+        const isHiddenForPlayer = currentPlayer ? hiddenCards.includes(cardId) : false;
         const isUnlocked = unlockedCards.includes(cardId);
 
         const matchesStatus =
@@ -477,8 +753,189 @@
 
         const matchesSet = activeSets.has(setCode);
 
+        slot.classList.toggle('is-hidden-by-trainer', isHiddenForPlayer);
         slot.classList.toggle('is-filtered-out', !(matchesStatus && matchesSet));
       });
+    }
+
+    // Trainerbereich Auth & Verwaltung
+    function openTrainerAuth() {
+      const trainerPanel = document.getElementById('trainerPanel');
+      if (trainerAuthenticated && trainerPanel.classList.contains('is-open')) {
+        closeTrainerPanel();
+        return;
+      }
+      if (trainerAuthenticated) {
+        showTrainerPanel();
+        return;
+      }
+      const authOverlay = document.getElementById('trainerAuthOverlay');
+      const passInput = document.getElementById('trainerPassInput');
+      passInput.value = '';
+      authOverlay.classList.add('is-open');
+      passInput.focus();
+    }
+
+    function closeTrainerAuth() {
+      document.getElementById('trainerAuthOverlay').classList.remove('is-open');
+    }
+
+    function verifyTrainerPassword() {
+      const passInput = document.getElementById('trainerPassInput');
+      if (passInput.value === MASTER_PASS) {
+        trainerAuthenticated = true;
+        closeTrainerAuth();
+        showTrainerPanel();
+      } else {
+        alert("Falsches Masterpasswort!");
+        passInput.value = '';
+        passInput.focus();
+      }
+    }
+
+    document.getElementById('trainerPassInput').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyTrainerPassword();
+      }
+    });
+
+    function showTrainerPanel() {
+      document.getElementById('trainerPanel').classList.add('is-open');
+      document.getElementById('trainerToggleBtn').classList.add('is-active');
+
+      const childInput = document.getElementById('trainerChildName');
+      if (!childInput.value.trim() && currentPlayer) {
+        childInput.value = currentPlayer;
+        loadTrainerChild();
+      } else if (!trainerChildName) {
+        renderTrainerTable([], []);
+      }
+    }
+
+    function closeTrainerPanel() {
+      document.getElementById('trainerPanel').classList.remove('is-open');
+      document.getElementById('trainerToggleBtn').classList.remove('is-active');
+    }
+
+    async function loadTrainerChild() {
+      if (!trainerAuthenticated) return;
+      const name = document.getElementById('trainerChildName').value.trim();
+      if (!name) {
+        alert("Bitte einen Kind-Namen eingeben.");
+        return;
+      }
+
+      trainerChildName = name;
+      const statusEl = document.getElementById('trainerStatus');
+      statusEl.textContent = `Lade Daten für „${trainerChildName}“...`;
+
+      try {
+        const docRef = db.collection("players").doc(trainerChildName);
+        const doc = await docRef.get();
+        if (doc.exists) {
+          const data = doc.data();
+          trainerChildUnlocked = Array.isArray(data.unlocked) ? data.unlocked : [];
+          trainerChildHidden = Array.isArray(data.hiddenCards) ? data.hiddenCards : [];
+          statusEl.textContent = `Profil „${trainerChildName}“ geladen (${trainerChildUnlocked.length} freigegeben, ${trainerChildHidden.length} ausgeblendet).`;
+        } else {
+          trainerChildUnlocked = [];
+          trainerChildHidden = [];
+          statusEl.textContent = `Kein bestehendes Profil für „${trainerChildName}“ gefunden. Beim Speichern wird es angelegt.`;
+        }
+        renderTrainerTable(trainerChildUnlocked, trainerChildHidden);
+      } catch (e) {
+        console.error("Fehler beim Laden des Kind-Profils:", e);
+        statusEl.textContent = "Fehler beim Laden aus Firestore.";
+      }
+    }
+
+    function renderTrainerTable(unlockedList, hiddenList) {
+      const tbody = document.getElementById('trainerTableBody');
+      tbody.innerHTML = '';
+
+      ALL_CARD_IDS.forEach(({ id, set }) => {
+        const isHidden = hiddenList.includes(id);
+        const isUnlocked = unlockedList.includes(id);
+        const tr = document.createElement('tr');
+
+        const tdCard = document.createElement('td');
+        tdCard.textContent = id;
+
+        const tdSet = document.createElement('td');
+        tdSet.textContent = SET_NAMES[set] || set;
+
+        const tdStatus = document.createElement('td');
+        tdStatus.textContent = isUnlocked ? 'Freigegeben' : 'Nicht freigegeben';
+
+        const tdVis = document.createElement('td');
+        const group = document.createElement('div');
+        group.className = 'choice-group';
+
+        const showLabel = document.createElement('label');
+        const showRadio = document.createElement('input');
+        showRadio.type = 'radio';
+        showRadio.name = `vis_${id}`;
+        showRadio.value = 'show';
+        showRadio.checked = !isHidden;
+        showLabel.appendChild(showRadio);
+        showLabel.appendChild(document.createTextNode('Einblenden'));
+
+        const hideLabel = document.createElement('label');
+        const hideRadio = document.createElement('input');
+        hideRadio.type = 'radio';
+        hideRadio.name = `vis_${id}`;
+        hideRadio.value = 'hide';
+        hideRadio.checked = isHidden;
+        hideLabel.appendChild(hideRadio);
+        hideLabel.appendChild(document.createTextNode('Ausblenden'));
+
+        group.appendChild(showLabel);
+        group.appendChild(hideLabel);
+        tdVis.appendChild(group);
+
+        tr.appendChild(tdCard);
+        tr.appendChild(tdSet);
+        tr.appendChild(tdStatus);
+        tr.appendChild(tdVis);
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function saveTrainerChildVisibility() {
+      if (!trainerAuthenticated) return;
+      const name = document.getElementById('trainerChildName').value.trim();
+      if (!name) {
+        alert("Bitte zuerst einen Kind-Namen angeben.");
+        return;
+      }
+
+      const nextHidden = [];
+      ALL_CARD_IDS.forEach(({ id }) => {
+        const checked = document.querySelector(`input[name="vis_${id}"]:checked`);
+        if (checked && checked.value === 'hide') {
+          nextHidden.push(id);
+        }
+      });
+
+      const statusEl = document.getElementById('trainerStatus');
+      try {
+        const docRef = db.collection("players").doc(name);
+        await docRef.set({ hiddenCards: nextHidden }, { merge: true });
+
+        trainerChildName = name;
+        trainerChildHidden = nextHidden;
+
+        if (currentPlayer === name) {
+          hiddenCards = [...nextHidden];
+          updateUI();
+        }
+
+        statusEl.textContent = `Gespeichert für „${name}“ (${nextHidden.length} Karten dauerhaft ausgeblendet).`;
+      } catch (e) {
+        console.error("Fehler beim Speichern der Sichtbarkeit:", e);
+        statusEl.textContent = "Fehler beim Speichern in Firestore.";
+      }
     }
 
     // Login und Daten aus Firestore laden
@@ -494,11 +951,14 @@
       try {
         const doc = await docRef.get();
         if (doc.exists) {
-          unlockedCards = doc.data().unlocked || [];
+          const data = doc.data();
+          unlockedCards = Array.isArray(data.unlocked) ? data.unlocked : [];
+          hiddenCards = Array.isArray(data.hiddenCards) ? data.hiddenCards : [];
         } else {
-          // Erstelle neuen Spieler mit E1 als Startkarte
-          unlockedCards = ["E1"];
-          await docRef.set({ unlocked: unlockedCards });
+          // Erstelle neuen Spieler ohne automatische Freischaltungen (Trainer gibt Karten frei)
+          unlockedCards = [];
+          hiddenCards = [];
+          await docRef.set({ unlocked: unlockedCards, hiddenCards: hiddenCards });
         }
         updateUI();
       } catch (e) {
