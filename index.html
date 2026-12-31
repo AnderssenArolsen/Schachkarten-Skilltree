@@ -1,225 +1,321 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta name="viewport" content="initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta charset="UTF-8">
-  <title>Kartenübersicht</title>
+  <title>Schach-Skilltree – SV Anderssen Bad Arolsen</title>
   <style>
-    html {
-      min-height: 100%;
-      background: #ffffff url('Hintergruende/Wallpaper.png') top left repeat;
+    :root {
+      --bg-color: #f4f4f6;
+      --text-color: #18181b;
+      --subtext-color: #52525b;
+      --gap-desktop: 24px;
+      --gap-mobile: 14px;
     }
 
-    body {
-      margin: 0;
-      padding: 0;
-      background: transparent;
-    }
-
-    .skilltree-wrap {
-      position: relative;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: 100vw;
-      padding: 40px;
+    * {
       box-sizing: border-box;
     }
 
-    table {
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Hauptbereich – wird beim Zoomen einer Karte weichgezeichnet */
+    .page-content {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+      transition: filter 0.32s ease, transform 0.32s ease, opacity 0.32s ease;
+    }
+
+    body.has-active-card .page-content {
+      filter: blur(7px) brightness(0.88);
+      transform: scale(0.99);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Kopfbereich */
+    .skilltree-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .skilltree-header h1 {
+      margin: 0 0 8px 0;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .skilltree-header p {
+      margin: 0;
+      font-size: clamp(1.1rem, 2.8vw, 1.9rem);
+      font-weight: 400;
+      color: var(--subtext-color);
+    }
+
+    /* Kartenraster: Smartphone Hochformat = 2 Spalten */
+    .karten-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--gap-mobile);
+    }
+
+    /* Smartphone Querformat & Desktop = 6 Spalten */
+    @media (min-width: 560px) and (orientation: landscape), (min-width: 768px) {
+      .karten-grid {
+        grid-template-columns: repeat(6, 1fr);
+        gap: var(--gap-desktop);
+      }
+    }
+
+    /* Einzelne Karte auf dem Tisch */
+    .karte-slot {
       position: relative;
-      border-spacing: 25px;
-      table-layout: fixed;
-      border-collapse: separate;
-      width: max-content;
-      margin: 0 0 25px 0;
+      cursor: zoom-in;
+      border-radius: 10px;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .reihe-nebeneinander {
-      display: flex;
-      flex-direction: row;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 25px;
-      width: max-content;
+    .karte-slot:hover {
+      transform: translateY(-4px);
     }
 
-    .reihe-nebeneinander table {
-      margin-bottom: 0;
-    }
-
-    .skilltree-wrap > :last-child {
-      margin-bottom: 0;
-    }
-
-    .tabelle-kopf {
-      background: url('Hintergruende/HintergrundKopf.png') center / cover no-repeat;
-    }
-    .tabelle-wl {
-      background: url('Hintergruende/HintergrundWL.png') center / cover no-repeat;
-    }
-    .tabelle-ok {
-      background: url('Hintergruende/HintergrundOK.png') center / cover no-repeat;
-    }
-    .tabelle-bb {
-      background: url('Hintergruende/HintergrundBb.png') center / cover no-repeat;
-    }
-    .tabelle-e {
-      background: url('Hintergruende/HintergrundE.png') center / cover no-repeat;
-    }
-
-    td {
-      background: transparent;
-      vertical-align: middle;
-    }
-
-    td img {
+    .karte-slot img {
       width: 100%;
       height: auto;
       display: block;
+      border-radius: 10px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+      background-color: #e4e4e7;
+    }
+
+    .karte-slot.is-hidden-source {
+      opacity: 0;
+    }
+
+    /* Overlay für die vergrößerte Karte */
+    .zoom-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 15, 20, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .zoom-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      cursor: zoom-out;
+    }
+
+    /* Animierter Klon der aktiven Karte */
+    .zoomed-card-clone {
+      position: fixed;
+      z-index: 1001;
+      margin: 0;
+      border-radius: 14px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+      cursor: zoom-out;
+      object-fit: contain;
+      transition:
+        top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.34s ease;
+      -webkit-tap-highlight-color: transparent;
     }
   </style>
 </head>
 <body>
-  <div class="skilltree-wrap">
-    <!-- Tabelle 1: Titel -->
-    <table class="tabelle-kopf">
-      <tr>
-        <th colspan="17" style="text-align: center; font-size: 100px; font-weight: bold; padding-bottom: 8px;">
-          Schach-Skilltree
-        </th>
-      </tr>
-      <tr>
-        <th colspan="17" style="text-align: center; font-size: 75px; font-weight: normal; padding-bottom: 24px;">
-          Des SV Anderssen Bad Arolsen
-        </th>
-      </tr>
-    </table>
 
-    <!-- Tabelle 2: WL-Karten (2 Zeilen) -->
-    <table class="tabelle-wl">
-      <tr>
-        <th colspan="13" style="text-align: center; font-size: 75px; font-weight: normal; padding-bottom: 24px;">
-          Wettkampf & Liga
-        </th>
-      </tr>
-      <tr>
-        <td style="width: 100px;"> <img src="Pfeile/Start2.png" alt="Kartenbild 1"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/WL1.jpg" alt="WL1"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/WL2.jpg" alt="WL2"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/WL3.jpg" alt="WL3"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/WL4.jpg" alt="WL4"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/WL5.jpg" alt="WL5"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/WL6.jpg" alt="WL6"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/WL7.jpg" alt="WL7"> </td>
-      </tr>
-    </table>
+  <main class="page-content" id="pageContent">
+    <header class="skilltree-header">
+      <h1>Schach-Skilltree</h1>
+      <p>Des SV Anderssen Bad Arolsen</p>
+    </header>
 
-    <!-- Tabelle 3: OK-Karten (2 Zeilen) -->
-    <table class="tabelle-ok">
-      <tr>
-        <th colspan="9" style="text-align: center; font-size: 75px; font-weight: normal; padding-bottom: 24px;">
-          Online-Kämpfer
-        </th>
-      </tr>
-      <tr>
-        <td style="width: 100px;"> <img src="Pfeile/Start2.png" alt="Kartenbild 1"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/OK1.jpg" alt="Kartenbild 1"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/OK2.jpg" alt="OK2"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/OK3.jpg" alt="OK3"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/OK4.jpg" alt="OK4"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/OK5.jpg" alt="OK5"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilRU.png" alt="Pfeil" title="123"> </td>
-      </tr>
-      <tr>
-        <td style="width: 100px;"></td>
-        <td style="width: 150px;"></td>
-        <td style="width: 100px;"></td>
-        <td style="width: 150px;"> <img src="Kartenbilder/OK9.jpg" alt="OK6"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilL.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/OK8.jpg" alt="OK7"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilL.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/OK7.jpg" alt="OK8"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilL.png" alt="Pfeil" title="123"> </td>
-        <td style="width: 150px;"> <img src="Kartenbilder/OK6.jpg" alt="OK9"> </td>
-        <td style="width: 100px;"> <img src="Pfeile/PfeilOL.png" alt="Pfeil" title="123"> </td>
-        
-      </tr>
-    </table>
+    <section class="karten-grid" id="kartenGrid" aria-label="Alle Schachkarten">
+      <!-- Wettkampf & Liga (WL1 - WL7) -->
+      <div class="karte-slot"><img src="Kartenbilder/WL1.jpg" alt="WL1"></div>
+      <div class="karte-slot"><img src="Kartenbilder/WL2.jpg" alt="WL2"></div>
+      <div class="karte-slot"><img src="Kartenbilder/WL3.jpg" alt="WL3"></div>
+      <div class="karte-slot"><img src="Kartenbilder/WL4.jpg" alt="WL4"></div>
+      <div class="karte-slot"><img src="Kartenbilder/WL5.jpg" alt="WL5"></div>
+      <div class="karte-slot"><img src="Kartenbilder/WL6.jpg" alt="WL6"></div>
+      <div class="karte-slot"><img src="Kartenbilder/WL7.jpg" alt="WL7"></div>
 
-    <!-- Doppelreihe: Tabelle 4 (Bb-Karten, 4 Zeilen) links, Tabelle 5 (neu, 4 Zeilen) rechts -->
-    <div class="reihe-nebeneinander">
-      <table class="tabelle-bb">
-        <tr>
-          <th colspan="8" style="text-align: center; font-size: 75px; font-weight: normal; padding-bottom: 24px;">
-            Bot-Bezwinger
-          </th>
-        </tr>
-        <tr>
-          <td style="width: 100px;"> <img src="Pfeile/Start2.png" alt="Kartenbild 1"> </td>
-          <td style="width: 150px;"> <img src="Kartenbilder/Bb1.jpg" alt="BB1"> </td>
-          <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-          <td style="width: 150px;"> <img src="Kartenbilder/Bb2.jpg" alt="BB2"> </td>
-          <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-          <td style="width: 150px;"> <img src="Kartenbilder/Bb3.jpg" alt="BB3"> </td>
-          <td style="width: 100px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-          <td style="width: 150px;"> <img src="Kartenbilder/Bb4.jpg" alt="BB4"> </td>
-        </tr>
-        <tr>
-          <td style="width: 100px;"> <img src="Pfeile/Start2.png" alt="Kartenbild 1"> </td>
-          <td style="width: 150px;"> <img src="Kartenbilder/Bb5.jpg" alt="BB5"> </td>
-          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-          <td style="width: 150px;"> <img src="Kartenbilder/Bb6.jpg" alt="BB6"> </td>
-          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-          <td style="width: 150px;"> <img src="Kartenbilder/Bb7.jpg" alt="BB7"> </td>
-          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-          <td style="width: 150px;"> <img src="Kartenbilder/Bb8.jpg" alt="BB8"> </td>
-        </tr>
-        <tr>
-          <td style="width: 100px;"> <img src="Pfeile/Start2.png" alt="Kartenbild 1"> </td>
-          <td style="width: 150px;"> <img src="Kartenbilder/Bb9.jpg" alt="BB9"> </td>
-          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-          <td style="width: 150px;"> <img src="Kartenbilder/Bb10.jpg" alt="BB10"> </td>
-          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-          <td style="width: 150px;"> <img src="Kartenbilder/Bb11.jpg" alt="BB11"> </td>
-          <td style="width: 150px;"> <img src="Pfeile/PfeilR.png" alt="Pfeil" title="123"> </td>
-          <td style="width: 150px;"> <img src="Kartenbilder/Bb12.jpg" alt="BB12"> </td>
-        </tr>
-      </table>
+      <!-- Online-Kämpfer (OK1 - OK9, in aufsteigender Reihenfolge) -->
+      <div class="karte-slot"><img src="Kartenbilder/OK1.jpg" alt="OK1"></div>
+      <div class="karte-slot"><img src="Kartenbilder/OK2.jpg" alt="OK2"></div>
+      <div class="karte-slot"><img src="Kartenbilder/OK3.jpg" alt="OK3"></div>
+      <div class="karte-slot"><img src="Kartenbilder/OK4.jpg" alt="OK4"></div>
+      <div class="karte-slot"><img src="Kartenbilder/OK5.jpg" alt="OK5"></div>
+      <div class="karte-slot"><img src="Kartenbilder/OK6.jpg" alt="OK6"></div>
+      <div class="karte-slot"><img src="Kartenbilder/OK7.jpg" alt="OK7"></div>
+      <div class="karte-slot"><img src="Kartenbilder/OK8.jpg" alt="OK8"></div>
+      <div class="karte-slot"><img src="Kartenbilder/OK9.jpg" alt="OK9"></div>
 
-      <table class="tabelle-e">
-        <tr>
-          <th colspan="1" style="text-align: center; font-size: 75px; font-weight: normal; padding-bottom: 24px;">
-            Event
-          </th>
-        </tr>
-        <tr>
+      <!-- Bot-Bezwinger (Bb1 - Bb12) -->
+      <div class="karte-slot"><img src="Kartenbilder/Bb1.jpg" alt="Bb1"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Bb2.jpg" alt="Bb2"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Bb3.jpg" alt="Bb3"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Bb4.jpg" alt="Bb4"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Bb5.jpg" alt="Bb5"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Bb6.jpg" alt="Bb6"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Bb7.jpg" alt="Bb7"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Bb8.jpg" alt="Bb8"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Bb9.jpg" alt="Bb9"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Bb10.jpg" alt="Bb10"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Bb11.jpg" alt="Bb11"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Bb12.jpg" alt="Bb12"></div>
 
-          <td style="width: 150px;"> <img src="Kartenbilder/Event1.jpg" alt="Pfeil" title="123"> </td>
+      <!-- Event (Event1 - Event3) -->
+      <div class="karte-slot"><img src="Kartenbilder/Event1.jpg" alt="Event1"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Event2.jpg" alt="Event2"></div>
+      <div class="karte-slot"><img src="Kartenbilder/Event3.jpg" alt="Event3"></div>
+    </section>
+  </main>
 
-        </tr>
-        <tr>
+  <div class="zoom-overlay" id="zoomOverlay" aria-hidden="true"></div>
 
-          <td style="width: 150px;"> <img src="Kartenbilder/Event2.jpg" alt="Pfeil" title="123"> </td>
+  <script>
+    const overlay = document.getElementById('zoomOverlay');
+    const slots = document.querySelectorAll('.karte-slot');
 
-        </tr>
-        <tr>
+    let activeSlot = null;
+    let activeClone = null;
+    let isAnimating = false;
 
-          <td style="width: 150px;"> <img src="Kartenbilder/Event3.jpg" alt="Pfeil" title="123"> </td>
+    function getTargetRect(sourceImg) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const padding = vw < 600 ? 24 : 48;
 
-        </tr>
-      </table>
-    </div>
-  </div>
+      const maxWidth = vw - padding * 2;
+      const maxHeight = vh - padding * 2;
+
+      const natW = sourceImg.naturalWidth || sourceImg.offsetWidth || 300;
+      const natH = sourceImg.naturalHeight || sourceImg.offsetHeight || 420;
+      const ratio = natW / natH;
+
+      let targetW = maxWidth;
+      let targetH = targetW / ratio;
+
+      if (targetH > maxHeight) {
+        targetH = maxHeight;
+        targetW = targetH * ratio;
+      }
+
+      return {
+        width: targetW,
+        height: targetH,
+        left: (vw - targetW) / 2,
+        top: (vh - targetH) / 2
+      };
+    }
+
+    function openCard(slot) {
+      if (isAnimating || activeClone) return;
+      const img = slot.querySelector('img');
+      if (!img) return;
+
+      isAnimating = true;
+      activeSlot = slot;
+
+      const rect = img.getBoundingClientRect();
+      const clone = img.cloneNode(true);
+      clone.className = 'zoomed-card-clone';
+      clone.style.top = rect.top + 'px';
+      clone.style.left = rect.left + 'px';
+      clone.style.width = rect.width + 'px';
+      clone.style.height = rect.height + 'px';
+
+      document.body.appendChild(clone);
+      slot.classList.add('is-hidden-source');
+      document.body.classList.add('has-active-card');
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+
+      activeClone = clone;
+
+      // Reflow erzwingen, damit der Übergang sauber abläuft
+      clone.getBoundingClientRect();
+
+      const target = getTargetRect(img);
+      clone.style.top = target.top + 'px';
+      clone.style.left = target.left + 'px';
+      clone.style.width = target.width + 'px';
+      clone.style.height = target.height + 'px';
+
+      clone.addEventListener('click', closeCard);
+
+      setTimeout(() => {
+        isAnimating = false;
+      }, 360);
+    }
+
+    function closeCard() {
+      if (isAnimating || !activeClone || !activeSlot) return;
+      isAnimating = true;
+
+      const img = activeSlot.querySelector('img');
+      const rect = img.getBoundingClientRect();
+
+      document.body.classList.remove('has-active-card');
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+
+      activeClone.style.top = rect.top + 'px';
+      activeClone.style.left = rect.left + 'px';
+      activeClone.style.width = rect.width + 'px';
+      activeClone.style.height = rect.height + 'px';
+
+      const finishingClone = activeClone;
+      const finishingSlot = activeSlot;
+
+      setTimeout(() => {
+        finishingClone.remove();
+        finishingSlot.classList.remove('is-hidden-source');
+        activeClone = null;
+        activeSlot = null;
+        isAnimating = false;
+      }, 350);
+    }
+
+    slots.forEach((slot) => {
+      slot.addEventListener('click', () => openCard(slot));
+    });
+
+    overlay.addEventListener('click', closeCard);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeClone) {
+        closeCard();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (!activeClone || !activeSlot) return;
+      const img = activeSlot.querySelector('img');
+      const target = getTargetRect(img);
+      activeClone.style.top = target.top + 'px';
+      activeClone.style.left = target.left + 'px';
+      activeClone.style.width = target.width + 'px';
+      activeClone.style.height = target.height + 'px';
+    });
+  </script>
 </body>
 </html>
