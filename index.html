@@ -190,6 +190,56 @@
       border-radius: 50%;
       animation: particleBurst 0.9s ease-out forwards;
     }
+
+    /* Passwort-Modal */
+    .pass-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .pass-overlay.active {
+      display: flex;
+    }
+
+    .pass-box {
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      text-align: center;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .pass-box h3 { margin: 0 0 15px 0; font-size: 1.3rem; }
+
+    .pass-box input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      box-sizing: border-box;
+    }
+
+    .pass-box button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      margin: 0 5px;
+    }
+
+    .btn-submit { background: #18181b; color: #fff; }
+    .btn-cancel { background: #e4e4e7; color: #333; }
   </style>
 </head>
 <body>
@@ -250,6 +300,18 @@
     </section>
   </main>
 
+  <!-- Passwort-Modus Modal -->
+  <div class="pass-overlay" id="passOverlay">
+    <div class="pass-box">
+      <h3>Codewort erforderlich</h3>
+      <input type="password" id="passInput" placeholder="Passwort eingeben...">
+      <div>
+        <button class="btn-submit" onclick="verifyPassword()">Freischalten</button>
+        <button class="btn-cancel" onclick="closePassModal()">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
   <div class="zoom-overlay" id="zoomOverlay"></div>
   <div class="countdown-overlay" id="countdownOverlay"></div>
   <div class="fireworks-overlay" id="fireworksOverlay"></div>
@@ -270,6 +332,8 @@
     let currentPlayer = null;
     let unlockedCards = [];
     let isUnlocking = false;
+
+    // DEIN PASSWORT HIER ÄNDERN:
     const MASTER_PASS = "Schach";
 
     const overlay = document.getElementById('zoomOverlay');
@@ -280,6 +344,7 @@
     let isAnimating = false;
     let sparkleInterval = null;
     let pendingUnlockCardId = null;
+    let cardPendingUnlock = null; // Hält den Slot für das Passwort-Modal fest
 
     // Login und Daten aus Firestore laden
     async function loadPlayerData() {
@@ -375,24 +440,53 @@
       }
     }
 
-    async function unlockCard(slot) {
+    // Passwort-Modul Funktionen
+    function openPassModal(slot) {
+      cardPendingUnlock = slot;
+      const passOverlay = document.getElementById('passOverlay');
+      const passInput = document.getElementById('passInput');
+      passInput.value = '';
+      passOverlay.classList.add('active');
+      passInput.focus();
+    }
+
+    function closePassModal() {
+      const passOverlay = document.getElementById('passOverlay');
+      passOverlay.classList.remove('active');
+      cardPendingUnlock = null;
+    }
+
+    async function verifyPassword() {
+      const passInput = document.getElementById('passInput');
+      if (passInput.value === MASTER_PASS) {
+        const slotToUnlock = cardPendingUnlock;
+        closePassModal();
+        if (slotToUnlock) {
+          await runUnlockSequence(slotToUnlock);
+        }
+      } else {
+        alert("Falsches Codewort!");
+        passInput.value = '';
+        passInput.focus();
+      }
+    }
+
+    // Enter-Taste im Passwortfeld unterstützen
+    document.getElementById('passInput').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        verifyPassword();
+      }
+    });
+
+    async function runUnlockSequence(slot) {
       const cardId = slot.getAttribute('data-card');
       if (!currentPlayer || isUnlocking || isAnimating || activeClone) return;
 
-      // 1. Passwortabfrage vor dem Countdown
-      const enteredPass = prompt("Passwort zum Freischalten der Karte eingeben:");
-      if (enteredPass === null) return; // Abgebrochen
-      if (enteredPass.trim() !== MASTER_PASS) {
-        alert("Falsches Passwort!");
-        return;
-      }
-
       isUnlocking = true;
-
       const countdownOverlay = document.getElementById('countdownOverlay');
 
       try {
-        // 2. Countdown von 5 bis 1 (ohne "LOS!")
+        // 1. Countdown von 5 bis 1 (ohne "LOS!")
         if (countdownOverlay) {
           countdownOverlay.classList.add('active');
           for (let i = 5; i > 0; i--) {
@@ -403,7 +497,7 @@
           countdownOverlay.textContent = '';
         }
 
-        // 3. Karte im großen Zoom-Modus mit aufgedecktem Bild & Dauer-Sparkle anzeigen
+        // 2. Karte im großen Zoom-Modus mit aufgedecktem Bild & Dauer-Sparkle anzeigen
         pendingUnlockCardId = cardId;
         showLargeCard(slot, `Karten/Aufgedeckt/${cardId}.jpg`, true);
         startSparkleLoop();
@@ -488,7 +582,7 @@
           alert("Bitte zuerst einen Spielernamen laden.");
           return;
         }
-        unlockCard(slot);
+        openPassModal(slot);
         return;
       }
 
