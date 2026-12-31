@@ -12,7 +12,7 @@
       --gap-desktop: 24px;
       --gap-mobile: 14px;
     }
- 
+
     * {
       box-sizing: border-box;
     }
@@ -149,4 +149,172 @@
 
     <section class="karten-grid" id="kartenGrid" aria-label="Alle Schachkarten">
       <!-- Aufgedeckte Karten (Reihenfolge: E -> OK -> Bb -> WL) -->
-      <div class="karte-slot" data-card="E1" data-unlocked
+      <div class="karte-slot" data-card="E1" data-unlocked="true"><img src="Karten/Aufgedeckt/E1.jpg" alt="E1"></div>
+      <div class="karte-slot" data-card="E3" data-unlocked="true"><img src="Karten/Aufgedeckt/E3.jpg" alt="E3"></div>
+      <div class="karte-slot" data-card="OK1" data-unlocked="true"><img src="Karten/Aufgedeckt/OK1.jpg" alt="OK1"></div>
+
+      <!-- Zugedeckte Karten (Reihenfolge: E -> OK -> Bb -> WL) -->
+      <div class="karte-slot" data-card="E2" data-unlocked="false"><img src="Karten/Zugedeckt/E2.jpg" alt="E2"></div>
+
+      <div class="karte-slot" data-card="OK2" data-unlocked="false"><img src="Karten/Zugedeckt/OK2.jpg" alt="OK2"></div>
+      <div class="karte-slot" data-card="OK3" data-unlocked="false"><img src="Karten/Zugedeckt/OK3.jpg" alt="OK3"></div>
+      <div class="karte-slot" data-card="OK4" data-unlocked="false"><img src="Karten/Zugedeckt/OK4.jpg" alt="OK4"></div>
+      <div class="karte-slot" data-card="OK5" data-unlocked="false"><img src="Karten/Zugedeckt/OK5.jpg" alt="OK5"></div>
+      <div class="karte-slot" data-card="OK6" data-unlocked="false"><img src="Karten/Zugedeckt/OK6.jpg" alt="OK6"></div>
+      <div class="karte-slot" data-card="OK7" data-unlocked="false"><img src="Karten/Zugedeckt/OK7.jpg" alt="OK7"></div>
+      <div class="karte-slot" data-card="OK8" data-unlocked="false"><img src="Karten/Zugedeckt/OK8.jpg" alt="OK8"></div>
+      <div class="karte-slot" data-card="OK9" data-unlocked="false"><img src="Karten/Zugedeckt/OK9.jpg" alt="OK9"></div>
+
+      <div class="karte-slot" data-card="Bb1" data-unlocked="false"><img src="Karten/Zugedeckt/Bb1.jpg" alt="Bb1"></div>
+      <div class="karte-slot" data-card="Bb2" data-unlocked="false"><img src="Karten/Zugedeckt/Bb2.jpg" alt="Bb2"></div>
+      <div class="karte-slot" data-card="Bb3" data-unlocked="false"><img src="Karten/Zugedeckt/Bb3.jpg" alt="Bb3"></div>
+      <div class="karte-slot" data-card="Bb4" data-unlocked="false"><img src="Karten/Zugedeckt/Bb4.jpg" alt="Bb4"></div>
+      <div class="karte-slot" data-card="Bb5" data-unlocked="false"><img src="Karten/Zugedeckt/Bb5.jpg" alt="Bb5"></div>
+      <div class="karte-slot" data-card="Bb6" data-unlocked="false"><img src="Karten/Zugedeckt/Bb6.jpg" alt="Bb6"></div>
+      <div class="karte-slot" data-card="Bb7" data-unlocked="false"><img src="Karten/Zugedeckt/Bb7.jpg" alt="Bb7"></div>
+      <div class="karte-slot" data-card="Bb8" data-unlocked="false"><img src="Karten/Zugedeckt/Bb8.jpg" alt="Bb8"></div>
+      <div class="karte-slot" data-card="Bb9" data-unlocked="false"><img src="Karten/Zugedeckt/Bb9.jpg" alt="Bb9"></div>
+      <div class="karte-slot" data-card="Bb10" data-unlocked="false"><img src="Karten/Zugedeckt/Bb10.jpg" alt="Bb10"></div>
+      <div class="karte-slot" data-card="Bb11" data-unlocked="false"><img src="Karten/Zugedeckt/Bb11.jpg" alt="Bb11"></div>
+      <div class="karte-slot" data-card="Bb12" data-unlocked="false"><img src="Karten/Zugedeckt/Bb12.jpg" alt="Bb12"></div>
+
+      <div class="karte-slot" data-card="WL1" data-unlocked="false"><img src="Karten/Zugedeckt/WL1.jpg" alt="WL1"></div>
+      <div class="karte-slot" data-card="WL2" data-unlocked="false"><img src="Karten/Zugedeckt/WL2.jpg" alt="WL2"></div>
+      <div class="karte-slot" data-card="WL3" data-unlocked="false"><img src="Karten/Zugedeckt/WL3.jpg" alt="WL3"></div>
+      <div class="karte-slot" data-card="WL4" data-unlocked="false"><img src="Karten/Zugedeckt/WL4.jpg" alt="WL4"></div>
+      <div class="karte-slot" data-card="WL5" data-unlocked="false"><img src="Karten/Zugedeckt/WL5.jpg" alt="WL5"></div>
+      <div class="karte-slot" data-card="WL6" data-unlocked="false"><img src="Karten/Zugedeckt/WL6.jpg" alt="WL6"></div>
+      <div class="karte-slot" data-card="WL7" data-unlocked="false"><img src="Karten/Zugedeckt/WL7.jpg" alt="WL7"></div>
+    </section>
+  </main>
+
+  <div class="zoom-overlay" id="zoomOverlay" aria-hidden="true"></div>
+
+  <script>
+    const overlay = document.getElementById('zoomOverlay');
+    const slots = document.querySelectorAll('.karte-slot');
+
+    let activeSlot = null;
+    let activeClone = null;
+    let isAnimating = false;
+
+    function getTargetRect(sourceImg) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const padding = vw < 600 ? 24 : 48;
+
+      const maxWidth = vw - padding * 2;
+      const maxHeight = vh - padding * 2;
+
+      const natW = sourceImg.naturalWidth || sourceImg.offsetWidth || 300;
+      const natH = sourceImg.naturalHeight || sourceImg.offsetHeight || 420;
+      const ratio = natW / natH;
+
+      let targetW = maxWidth;
+      let targetH = targetW / ratio;
+
+      if (targetH > maxHeight) {
+        targetH = maxHeight;
+        targetW = targetH * ratio;
+      }
+
+      return {
+        width: targetW,
+        height: targetH,
+        left: (vw - targetW) / 2,
+        top: (vh - targetH) / 2
+      };
+    }
+
+    function openCard(slot) {
+      if (isAnimating || activeClone) return;
+      const img = slot.querySelector('img');
+      if (!img) return;
+
+      isAnimating = true;
+      activeSlot = slot;
+
+      const rect = img.getBoundingClientRect();
+      const clone = img.cloneNode(true);
+      clone.className = 'zoomed-card-clone';
+      clone.style.top = rect.top + 'px';
+      clone.style.left = rect.left + 'px';
+      clone.style.width = rect.width + 'px';
+      clone.style.height = rect.height + 'px';
+
+      document.body.appendChild(clone);
+      slot.classList.add('is-hidden-source');
+      document.body.classList.add('has-active-card');
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+
+      activeClone = clone;
+
+      // Reflow erzwingen
+      clone.getBoundingClientRect();
+
+      const target = getTargetRect(img);
+      clone.style.top = target.top + 'px';
+      clone.style.left = target.left + 'px';
+      clone.style.width = target.width + 'px';
+      clone.style.height = target.height + 'px';
+
+      clone.addEventListener('click', closeCard);
+
+      setTimeout(() => {
+        isAnimating = false;
+      }, 360);
+    }
+
+    function closeCard() {
+      if (isAnimating || !activeClone || !activeSlot) return;
+      isAnimating = true;
+
+      const img = activeSlot.querySelector('img');
+      const rect = img.getBoundingClientRect();
+
+      document.body.classList.remove('has-active-card');
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+
+      activeClone.style.top = rect.top + 'px';
+      activeClone.style.left = rect.left + 'px';
+      activeClone.style.width = rect.width + 'px';
+      activeClone.style.height = rect.height + 'px';
+
+      const finishingClone = activeClone;
+      const finishingSlot = activeSlot;
+
+      setTimeout(() => {
+        finishingClone.remove();
+        finishingSlot.classList.remove('is-hidden-source');
+        activeClone = null;
+        activeSlot = null;
+        isAnimating = false;
+      }, 350);
+    }
+
+    slots.forEach((slot) => {
+      slot.addEventListener('click', () => openCard(slot));
+    });
+
+    overlay.addEventListener('click', closeCard);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeClone) {
+        closeCard();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (!activeClone || !activeSlot) return;
+      const img = activeSlot.querySelector('img');
+      const target = getTargetRect(img);
+      activeClone.style.top = target.top + 'px';
+      activeClone.style.left = target.left + 'px';
+      activeClone.style.width = target.width + 'px';
+      activeClone.style.height = target.height + 'px';
+    });
+  </script>
+</body>
+</html>
