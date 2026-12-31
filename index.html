@@ -18,7 +18,7 @@
       --gap-mobile: 14px;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0; padding: 0;
@@ -140,6 +140,51 @@
         width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
         height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    /* Countdown & Sparkle Effekte */
+    .countdown-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 5rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .countdown-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @keyframes particleBurst {
+      0% { transform: scale(0); opacity: 1; }
+      100% { transform: scale(2); opacity: 0; }
+    }
+
+    .fireworks-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle, #ffd700 30%, transparent 70%);
+      border-radius: 50%;
+      animation: particleBurst 0.8s ease-out forwards;
+    }
   </style>
 </head>
 <body>
@@ -217,6 +262,7 @@
 
     let currentPlayer = null;
     let unlockedCards = [];
+    let isUnlocking = false;
     const MASTER_PASS = "Schach";
 
     const overlay = document.getElementById('zoomOverlay');
@@ -252,7 +298,23 @@
     }
 
     function updateUI() {
-      slots.forEach(slot => {
+      const container = slots[0]?.parentElement;
+      const slotList = Array.from(slots);
+
+      // Freigeschaltete Karten zuerst, danach gesperrte; innerhalb der Gruppen nach Karten-ID sortiert
+      slotList.sort((a, b) => {
+        const idA = a.getAttribute('data-card') || '';
+        const idB = b.getAttribute('data-card') || '';
+        const unlockedA = unlockedCards.includes(idA);
+        const unlockedB = unlockedCards.includes(idB);
+
+        if (unlockedA !== unlockedB) {
+          return unlockedA ? -1 : 1;
+        }
+        return idA.localeCompare(idB, 'de', { numeric: true });
+      });
+
+      slotList.forEach(slot => {
         const cardId = slot.getAttribute('data-card');
         const img = slot.querySelector('img');
         const isUnlocked = unlockedCards.includes(cardId);
@@ -264,32 +326,59 @@
           img.src = `Karten/Zugedeckt/${cardId}.jpg`;
           slot.classList.add('locked');
         }
+
+        if (container) {
+          container.appendChild(slot);
+        }
       });
     }
 
-    // Karte freischalten
     async function unlockCard(cardId) {
-      if (!currentPlayer) {
-        alert("Bitte gib zuerst oben deinen Namen ein!");
-        return;
-      }
+      if (!currentPlayer || isUnlocking) return;
+      isUnlocking = true;
 
-      const pass = prompt("Gib das Codewort ein, um die Karte aufzudecken:");
-      if (pass === MASTER_PASS) {
-        if (!unlockedCards.includes(cardId)) {
-          unlockedCards.push(cardId);
-          try {
-            await db.collection("players").doc(currentPlayer).update({
-              unlocked: unlockedCards
-            });
-            updateUI();
-            alert("Karte freigeschaltet!");
-          } catch (e) {
-            console.error("Fehler beim Speichern:", e);
+      const countdownOverlay = document.getElementById('countdownOverlay');
+      const fireworks = document.getElementById('fireworksOverlay');
+
+      try {
+        if (countdownOverlay) {
+          countdownOverlay.classList.add('active');
+          for (let i = 5; i > 0; i--) {
+            countdownOverlay.textContent = i;
+            await new Promise(r => setTimeout(r, 1000));
+          }
+          countdownOverlay.textContent = "LOS!";
+          await new Promise(r => setTimeout(r, 500));
+          countdownOverlay.classList.remove('active');
+        }
+
+        if (fireworks) {
+          fireworks.innerHTML = '';
+          for (let i = 0; i < 30; i++) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = Math.random() * 100 + '%';
+            sparkle.style.top = Math.random() * 100 + '%';
+            sparkle.style.animationDelay = Math.random() * 0.5 + 's';
+            fireworks.appendChild(sparkle);
           }
         }
-      } else if (pass !== null) {
-        alert("Falsches Codewort!");
+
+        const docRef = db.collection("players").doc(currentPlayer);
+        await docRef.set(
+          { unlocked: firebase.firestore.FieldValue.arrayUnion(cardId) },
+          { merge: true }
+        );
+
+        if (!unlockedCards.includes(cardId)) {
+          unlockedCards.push(cardId);
+        }
+
+        updateUI();
+      } catch (e) {
+        console.error("Fehler beim Freischalten:", e);
+      } finally {
+        isUnlocking = false;
       }
     }
 
@@ -326,6 +415,10 @@
 
       const cardId = slot.getAttribute('data-card');
       if (slot.classList.contains('locked')) {
+        if (!currentPlayer) {
+          alert("Bitte zuerst einen Spielernamen laden.");
+          return;
+        }
         unlockCard(cardId);
         return;
       }
@@ -406,5 +499,8 @@
       activeClone.style.height = target.height + 'px';
     });
   </script>
+
+  <div class="countdown-overlay" id="countdownOverlay"></div>
+  <div class="fireworks-overlay" id="fireworksOverlay"></div>
 </body>
 </html>
