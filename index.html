@@ -122,7 +122,7 @@
 
     .zoom-overlay {
       position: fixed; inset: 0; z-index: 1000;
-      background: rgba(15, 15, 20, 0.28);
+      background: rgba(15, 15, 20, 0.45);
       opacity: 0; pointer-events: none;
       transition: opacity 0.3s ease;
     }
@@ -141,6 +141,11 @@
         height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    .zoomed-card-clone.is-newly-unlocked {
+      box-shadow: 0 0 45px rgba(255, 215, 0, 0.85), 0 28px 70px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+    }
+
     /* Countdown & Sparkle Effekte */
     .countdown-overlay {
       position: fixed;
@@ -152,11 +157,11 @@
       align-items: center;
       justify-content: center;
       color: #fff;
-      font-size: 5rem;
+      font-size: 6rem;
       font-weight: 800;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
     }
 
     .countdown-overlay.active {
@@ -166,7 +171,7 @@
 
     @keyframes particleBurst {
       0% { transform: scale(0); opacity: 1; }
-      100% { transform: scale(2); opacity: 0; }
+      100% { transform: scale(2.2); opacity: 0; }
     }
 
     .fireworks-overlay {
@@ -179,11 +184,11 @@
 
     .sparkle {
       position: absolute;
-      width: 20px;
-      height: 20px;
-      background: radial-gradient(circle, #ffd700 30%, transparent 70%);
+      width: 22px;
+      height: 22px;
+      background: radial-gradient(circle, #ffd700 30%, rgba(255, 215, 0, 0.4) 55%, transparent 75%);
       border-radius: 50%;
-      animation: particleBurst 0.8s ease-out forwards;
+      animation: particleBurst 0.9s ease-out forwards;
     }
   </style>
 </head>
@@ -246,6 +251,8 @@
   </main>
 
   <div class="zoom-overlay" id="zoomOverlay"></div>
+  <div class="countdown-overlay" id="countdownOverlay"></div>
+  <div class="fireworks-overlay" id="fireworksOverlay"></div>
 
   <script>
     const firebaseConfig = {
@@ -271,6 +278,8 @@
     let activeSlot = null;
     let activeClone = null;
     let isAnimating = false;
+    let sparkleInterval = null;
+    let pendingUnlockCardId = null;
 
     // Login und Daten aus Firestore laden
     async function loadPlayerData() {
@@ -333,52 +342,76 @@
       });
     }
 
-    async function unlockCard(cardId) {
-      if (!currentPlayer || isUnlocking) return;
+    // Sparkle-Animation starten und in Dauerschleife halten
+    function startSparkleLoop() {
+      stopSparkleLoop();
+      const fireworks = document.getElementById('fireworksOverlay');
+      if (!fireworks) return;
+
+      const spawnBurst = () => {
+        for (let i = 0; i < 18; i++) {
+          const sparkle = document.createElement('div');
+          sparkle.className = 'sparkle';
+          sparkle.style.left = Math.random() * 100 + '%';
+          sparkle.style.top = Math.random() * 100 + '%';
+          sparkle.style.animationDelay = Math.random() * 0.35 + 's';
+          fireworks.appendChild(sparkle);
+          setTimeout(() => sparkle.remove(), 1300);
+        }
+      };
+
+      spawnBurst();
+      sparkleInterval = setInterval(spawnBurst, 650);
+    }
+
+    function stopSparkleLoop() {
+      if (sparkleInterval) {
+        clearInterval(sparkleInterval);
+        sparkleInterval = null;
+      }
+      const fireworks = document.getElementById('fireworksOverlay');
+      if (fireworks) {
+        fireworks.innerHTML = '';
+      }
+    }
+
+    async function unlockCard(slot) {
+      const cardId = slot.getAttribute('data-card');
+      if (!currentPlayer || isUnlocking || isAnimating || activeClone) return;
+
+      // 1. Passwortabfrage vor dem Countdown
+      const enteredPass = prompt("Passwort zum Freischalten der Karte eingeben:");
+      if (enteredPass === null) return; // Abgebrochen
+      if (enteredPass.trim() !== MASTER_PASS) {
+        alert("Falsches Passwort!");
+        return;
+      }
+
       isUnlocking = true;
 
       const countdownOverlay = document.getElementById('countdownOverlay');
-      const fireworks = document.getElementById('fireworksOverlay');
 
       try {
+        // 2. Countdown von 5 bis 1 (ohne "LOS!")
         if (countdownOverlay) {
           countdownOverlay.classList.add('active');
           for (let i = 5; i > 0; i--) {
             countdownOverlay.textContent = i;
             await new Promise(r => setTimeout(r, 1000));
           }
-          countdownOverlay.textContent = "LOS!";
-          await new Promise(r => setTimeout(r, 500));
           countdownOverlay.classList.remove('active');
+          countdownOverlay.textContent = '';
         }
 
-        if (fireworks) {
-          fireworks.innerHTML = '';
-          for (let i = 0; i < 30; i++) {
-            const sparkle = document.createElement('div');
-            sparkle.className = 'sparkle';
-            sparkle.style.left = Math.random() * 100 + '%';
-            sparkle.style.top = Math.random() * 100 + '%';
-            sparkle.style.animationDelay = Math.random() * 0.5 + 's';
-            fireworks.appendChild(sparkle);
-          }
-        }
-
-        const docRef = db.collection("players").doc(currentPlayer);
-        await docRef.set(
-          { unlocked: firebase.firestore.FieldValue.arrayUnion(cardId) },
-          { merge: true }
-        );
-
-        if (!unlockedCards.includes(cardId)) {
-          unlockedCards.push(cardId);
-        }
-
-        updateUI();
+        // 3. Karte im großen Zoom-Modus mit aufgedecktem Bild & Dauer-Sparkle anzeigen
+        pendingUnlockCardId = cardId;
+        showLargeCard(slot, `Karten/Aufgedeckt/${cardId}.jpg`, true);
+        startSparkleLoop();
       } catch (e) {
         console.error("Fehler beim Freischalten:", e);
-      } finally {
         isUnlocking = false;
+        pendingUnlockCardId = null;
+        stopSparkleLoop();
       }
     }
 
@@ -410,19 +443,7 @@
       };
     }
 
-    function openCard(slot) {
-      if (isAnimating || activeClone) return;
-
-      const cardId = slot.getAttribute('data-card');
-      if (slot.classList.contains('locked')) {
-        if (!currentPlayer) {
-          alert("Bitte zuerst einen Spielernamen laden.");
-          return;
-        }
-        unlockCard(cardId);
-        return;
-      }
-
+    function showLargeCard(slot, overrideSrc = null, isNewUnlock = false) {
       const img = slot.querySelector('img');
       if (!img) return;
 
@@ -431,7 +452,10 @@
 
       const rect = img.getBoundingClientRect();
       const clone = img.cloneNode(true);
-      clone.className = 'zoomed-card-clone';
+      if (overrideSrc) {
+        clone.src = overrideSrc;
+      }
+      clone.className = 'zoomed-card-clone' + (isNewUnlock ? ' is-newly-unlocked' : '');
       clone.style.top = rect.top + 'px';
       clone.style.left = rect.left + 'px';
       clone.style.width = rect.width + 'px';
@@ -456,23 +480,63 @@
       setTimeout(() => { isAnimating = false; }, 360);
     }
 
-    function closeCard() {
+    function openCard(slot) {
+      if (isAnimating || activeClone || isUnlocking) return;
+
+      if (slot.classList.contains('locked')) {
+        if (!currentPlayer) {
+          alert("Bitte zuerst einen Spielernamen laden.");
+          return;
+        }
+        unlockCard(slot);
+        return;
+      }
+
+      showLargeCard(slot);
+    }
+
+    async function closeCard() {
       if (isAnimating || !activeClone || !activeSlot) return;
       isAnimating = true;
 
-      const img = activeSlot.querySelector('img');
+      stopSparkleLoop();
+
+      const finishingClone = activeClone;
+      const finishingSlot = activeSlot;
+
+      // Falls es eine neu freigeschaltete Karte war: jetzt speichern und ins Grid einsortieren
+      if (pendingUnlockCardId) {
+        const cardIdToSave = pendingUnlockCardId;
+        pendingUnlockCardId = null;
+
+        if (!unlockedCards.includes(cardIdToSave)) {
+          unlockedCards.push(cardIdToSave);
+        }
+
+        // Liste sofort neu sortieren, damit die Zielposition für die Verkleinerungs-Animation stimmt
+        updateUI();
+
+        try {
+          const docRef = db.collection("players").doc(currentPlayer);
+          await docRef.set(
+            { unlocked: firebase.firestore.FieldValue.arrayUnion(cardIdToSave) },
+            { merge: true }
+          );
+        } catch (e) {
+          console.error("Fehler beim Speichern:", e);
+        }
+      }
+
+      const img = finishingSlot.querySelector('img');
       const rect = img.getBoundingClientRect();
 
       document.body.classList.remove('has-active-card');
       overlay.classList.remove('is-open');
 
-      activeClone.style.top = rect.top + 'px';
-      activeClone.style.left = rect.left + 'px';
-      activeClone.style.width = rect.width + 'px';
-      activeClone.style.height = rect.height + 'px';
-
-      const finishingClone = activeClone;
-      const finishingSlot = activeSlot;
+      finishingClone.style.top = rect.top + 'px';
+      finishingClone.style.left = rect.left + 'px';
+      finishingClone.style.width = rect.width + 'px';
+      finishingClone.style.height = rect.height + 'px';
 
       setTimeout(() => {
         finishingClone.remove();
@@ -480,6 +544,7 @@
         activeClone = null;
         activeSlot = null;
         isAnimating = false;
+        isUnlocking = false;
       }, 350);
     }
 
@@ -499,8 +564,5 @@
       activeClone.style.height = target.height + 'px';
     });
   </script>
-
-  <div class="countdown-overlay" id="countdownOverlay"></div>
-  <div class="fireworks-overlay" id="fireworksOverlay"></div>
 </body>
 </html>
