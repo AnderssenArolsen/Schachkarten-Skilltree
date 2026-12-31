@@ -40,73 +40,35 @@
       pointer-events: none;
     }
 
-    .skilltree-header { text-align: center; margin-bottom: 24px; }
+    .skilltree-header { text-align: center; margin-bottom: 30px; }
     .skilltree-header h1 { margin: 0 0 8px 0; font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 800; }
     .skilltree-header p { margin: 0; font-size: clamp(1.1rem, 2.8vw, 1.9rem); color: var(--subtext-color); }
 
-    /* Filter-Schalter */
-    .filter-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      align-items: center;
-      margin: 0 auto 24px;
-      max-width: 1140px;
-    }
-
-    .filter-group {
+    /* Obere Leiste: Login links, Trainerbereich rechts */
+    .top-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
-      align-items: center;
+      align-items: flex-start;
+      gap: 16px;
+      margin: 0 auto 36px;
+      max-width: 720px;
     }
 
-    .filter-btn {
-      padding: 9px 16px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      border-radius: 999px;
-      border: 1.5px solid #d4d4d8;
-      background: #fff;
-      color: #27272a;
-      cursor: pointer;
-      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
-      user-select: none;
-    }
-
-    .filter-btn:hover {
-      border-color: #18181b;
-      transform: translateY(-1px);
-    }
-
-    .filter-btn.is-active {
-      background: #18181b;
-      color: #fff;
-      border-color: #18181b;
-    }
-
-    .trainer-btn {
-      background: #eef2ff;
-      color: #1e1b4b;
-      border-color: #6366f1;
-    }
-
-    .trainer-btn.is-active {
-      background: #3730a3;
-      color: #fff;
-      border-color: #3730a3;
-    }
-
-    /* Login-Bereich */
     .login-box {
       text-align: center;
       background: #fff;
-      padding: 24px;
+      padding: 20px 24px;
       border-radius: 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-      margin: 0 auto 40px;
-      max-width: 440px;
+      flex: 1 1 380px;
+      max-width: 480px;
+    }
+
+    .login-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
     }
 
     .login-box input {
@@ -114,8 +76,8 @@
       font-size: 1rem;
       border: 1px solid #ccc;
       border-radius: 6px;
-      width: 70%;
-      margin-right: 8px;
+      flex: 1;
+      min-width: 0;
     }
 
     .login-box button {
@@ -126,6 +88,31 @@
       border: none;
       border-radius: 6px;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .trainer-btn {
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1.5px solid #6366f1;
+      background: #eef2ff;
+      color: #1e1b4b;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      align-self: stretch;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .trainer-btn.is-active {
+      background: #3730a3;
+      color: #fff;
+      border-color: #3730a3;
     }
 
     .karten-grid {
@@ -145,8 +132,7 @@
       transition: transform 0.22s ease;
     }
 
-    .karte-slot.is-filtered-out,
-    .karte-slot.is-hidden-by-trainer {
+    .karte-slot.is-not-visible {
       display: none;
     }
 
@@ -324,7 +310,7 @@
       color: #27272a;
     }
 
-    /* Trainerbereich (Admin-Tabelle) */
+    /* Trainerbereich (Whitelist-Freigabe pro Kind) */
     .trainer-panel {
       display: none;
       background: #fff;
@@ -379,20 +365,9 @@
       cursor: pointer;
     }
 
-    .btn-load-child {
-      background: #27272a;
-      color: #fff;
-    }
-
-    .btn-save-child {
-      background: #166534;
-      color: #fff;
-    }
-
-    .btn-close-trainer {
-      background: #e4e4e7;
-      color: #18181b;
-    }
+    .btn-load-child { background: #27272a; color: #fff; }
+    .btn-save-child { background: #166534; color: #fff; }
+    .btn-close-trainer { background: #e4e4e7; color: #18181b; }
 
     .trainer-status {
       font-size: 0.92rem;
@@ -505,45 +480,33 @@
       <p>Des SV Anderssen Bad Arolsen</p>
     </header>
 
-    <!-- Filter-Schalter -->
-    <nav class="filter-bar" aria-label="Kartenfilter">
-      <div class="filter-group" role="group" aria-label="Statusfilter">
-        <button type="button" class="filter-btn is-active" data-status-filter="all" aria-pressed="true">Alle Karten</button>
-        <button type="button" class="filter-btn" data-status-filter="unlocked" aria-pressed="false">Aufgedeckt</button>
-        <button type="button" class="filter-btn" data-status-filter="locked" aria-pressed="false">Zugedeckt</button>
+    <!-- Login links, Trainerbereich rechts -->
+    <div class="top-bar">
+      <div class="login-box">
+        <div class="login-row">
+          <input type="text" id="playerName" placeholder="Name eingeben...">
+          <button type="button" onclick="loadPlayerData()">Laden</button>
+        </div>
+        <p id="currentUserDisplay" style="margin: 10px 0 0 0; font-weight: bold;"></p>
       </div>
-      <div class="filter-group" role="group" aria-label="Setfilter und Trainerbereich">
-        <button type="button" class="filter-btn is-active" data-set-filter="Bb" aria-pressed="true">Botbezwinger</button>
-        <button type="button" class="filter-btn is-active" data-set-filter="E" aria-pressed="true">Event</button>
-        <button type="button" class="filter-btn is-active" data-set-filter="OK" aria-pressed="true">Online-Kämpfer</button>
-        <button type="button" class="filter-btn is-active" data-set-filter="Tt" aria-pressed="true">Taktiktraining</button>
-        <button type="button" class="filter-btn is-active" data-set-filter="WL" aria-pressed="true">Wettkampf &amp; Liga</button>
-        <button type="button" class="filter-btn trainer-btn" id="trainerToggleBtn" onclick="openTrainerAuth()">Trainerbereich</button>
-      </div>
-    </nav>
-
-    <!-- Einfacher Login -->
-    <div class="login-box">
-      <input type="text" id="playerName" placeholder="Name eingeben...">
-      <button type="button" onclick="loadPlayerData()">Laden</button>
-      <p id="currentUserDisplay" style="margin-top: 10px; font-weight: bold;"></p>
+      <button type="button" class="trainer-btn" id="trainerToggleBtn" onclick="openTrainerAuth()">Trainerbereich</button>
     </div>
 
     <!-- Trainerbereich (nur nach Masterpasswort sichtbar) -->
     <section class="trainer-panel" id="trainerPanel" aria-label="Trainerbereich">
       <div class="trainer-header">
-        <h2>Trainerbereich – Kartensichtbarkeit pro Kind</h2>
+        <h2>Trainerbereich – Kartenfreigabe (Whitelist) pro Kind</h2>
         <button type="button" class="btn-close-trainer" onclick="closeTrainerPanel()">Schließen</button>
       </div>
 
       <div class="trainer-controls">
         <input type="text" id="trainerChildName" placeholder="Name des Kindes eingeben...">
         <button type="button" class="btn-load-child" onclick="loadTrainerChild()">Kind laden</button>
-        <button type="button" class="btn-save-child" onclick="saveTrainerChildVisibility()">Speichern</button>
+        <button type="button" class="btn-save-child" onclick="saveTrainerChildWhitelist()">Speichern</button>
       </div>
 
       <div class="trainer-status" id="trainerStatus">
-        Bitte einen Kind-Namen laden, um die Karten dauerhaft ein- oder auszublenden.
+        Bitte einen Kind-Namen laden. E1 ist immer sichtbar; alle weiteren Karten erscheinen nur, wenn sie hier freigegeben sind.
       </div>
 
       <div class="trainer-table-wrap">
@@ -552,8 +515,8 @@
             <tr>
               <th>Karte</th>
               <th>Set</th>
-              <th>Freischaltstatus</th>
-              <th>Sichtbarkeit für das Kind</th>
+              <th>Spielerstatus</th>
+              <th>Freigabe im Grid</th>
             </tr>
           </thead>
           <tbody id="trainerTableBody"></tbody>
@@ -561,7 +524,7 @@
       </div>
 
       <div class="trainer-footer">
-        <button type="button" class="btn-save-child" onclick="saveTrainerChildVisibility()">Speichern</button>
+        <button type="button" class="btn-save-child" onclick="saveTrainerChildWhitelist()">Speichern</button>
       </div>
     </section>
 
@@ -662,6 +625,8 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
+    const ALWAYS_VISIBLE_CARD = "E1";
+
     const SET_NAMES = {
       Bb: "Botbezwinger",
       E: "Event",
@@ -672,18 +637,14 @@
 
     let currentPlayer = null;
     let unlockedCards = [];
-    let hiddenCards = [];
+    let allowedCards = [ALWAYS_VISIBLE_CARD]; // Whitelist für das aktuelle Grid
     let isUnlocking = false;
 
     // Trainerbereich-Zustand
     let trainerAuthenticated = false;
     let trainerChildName = null;
     let trainerChildUnlocked = [];
-    let trainerChildHidden = [];
-
-    // Filterzustand
-    let statusFilter = 'all'; // 'all' | 'unlocked' | 'locked'
-    const activeSets = new Set(['Bb', 'E', 'OK', 'Tt', 'WL']);
+    let trainerChildAllowed = [ALWAYS_VISIBLE_CARD];
 
     // DEIN PASSWORT HIER ÄNDERN:
     const MASTER_PASS = "2938910777";
@@ -710,51 +671,18 @@
     let sparkleInterval = null;
     let pendingUnlockCardId = null;
 
-    // Filter-Schalter initialisieren
-    document.querySelectorAll('[data-status-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        statusFilter = btn.getAttribute('data-status-filter');
-        document.querySelectorAll('[data-status-filter]').forEach((other) => {
-          const isSelected = other === btn;
-          other.classList.toggle('is-active', isSelected);
-          other.setAttribute('aria-pressed', String(isSelected));
-        });
-        applyFilters();
-      });
-    });
+    function normalizeAllowedList(rawList) {
+      const set = new Set(Array.isArray(rawList) ? rawList : []);
+      set.add(ALWAYS_VISIBLE_CARD);
+      return Array.from(set);
+    }
 
-    document.querySelectorAll('[data-set-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const setCode = btn.getAttribute('data-set-filter');
-        if (activeSets.has(setCode)) {
-          activeSets.delete(setCode);
-          btn.classList.remove('is-active');
-          btn.setAttribute('aria-pressed', 'false');
-        } else {
-          activeSets.add(setCode);
-          btn.classList.add('is-active');
-          btn.setAttribute('aria-pressed', 'true');
-        }
-        applyFilters();
-      });
-    });
-
-    function applyFilters() {
+    function applyVisibility() {
+      const activeWhitelist = currentPlayer ? allowedCards : [ALWAYS_VISIBLE_CARD];
       slots.forEach((slot) => {
         const cardId = slot.getAttribute('data-card') || '';
-        const setCode = slot.getAttribute('data-set') || '';
-        const isHiddenForPlayer = currentPlayer ? hiddenCards.includes(cardId) : false;
-        const isUnlocked = unlockedCards.includes(cardId);
-
-        const matchesStatus =
-          statusFilter === 'all' ||
-          (statusFilter === 'unlocked' && isUnlocked) ||
-          (statusFilter === 'locked' && !isUnlocked);
-
-        const matchesSet = activeSets.has(setCode);
-
-        slot.classList.toggle('is-hidden-by-trainer', isHiddenForPlayer);
-        slot.classList.toggle('is-filtered-out', !(matchesStatus && matchesSet));
+        const isVisible = activeWhitelist.includes(cardId);
+        slot.classList.toggle('is-not-visible', !isVisible);
       });
     }
 
@@ -809,7 +737,7 @@
         childInput.value = currentPlayer;
         loadTrainerChild();
       } else if (!trainerChildName) {
-        renderTrainerTable([], []);
+        renderTrainerTable([], [ALWAYS_VISIBLE_CARD]);
       }
     }
 
@@ -836,26 +764,31 @@
         if (doc.exists) {
           const data = doc.data();
           trainerChildUnlocked = Array.isArray(data.unlocked) ? data.unlocked : [];
-          trainerChildHidden = Array.isArray(data.hiddenCards) ? data.hiddenCards : [];
-          statusEl.textContent = `Profil „${trainerChildName}“ geladen (${trainerChildUnlocked.length} freigegeben, ${trainerChildHidden.length} ausgeblendet).`;
+          // Kompatibilität: falls allowedCards noch nicht existiert, auf unlocked + E1 fallbacken
+          const baseAllowed = Array.isArray(data.allowedCards)
+            ? data.allowedCards
+            : [...trainerChildUnlocked, ALWAYS_VISIBLE_CARD];
+          trainerChildAllowed = normalizeAllowedList(baseAllowed);
+          statusEl.textContent = `Profil „${trainerChildName}“ geladen (${trainerChildAllowed.length} im Grid freigegeben, ${trainerChildUnlocked.length} aufgedeckt).`;
         } else {
           trainerChildUnlocked = [];
-          trainerChildHidden = [];
-          statusEl.textContent = `Kein bestehendes Profil für „${trainerChildName}“ gefunden. Beim Speichern wird es angelegt.`;
+          trainerChildAllowed = [ALWAYS_VISIBLE_CARD];
+          statusEl.textContent = `Kein bestehendes Profil für „${trainerChildName}“ gefunden. Beim Speichern wird es angelegt (E1 ist immer aktiv).`;
         }
-        renderTrainerTable(trainerChildUnlocked, trainerChildHidden);
+        renderTrainerTable(trainerChildUnlocked, trainerChildAllowed);
       } catch (e) {
         console.error("Fehler beim Laden des Kind-Profils:", e);
         statusEl.textContent = "Fehler beim Laden aus Firestore.";
       }
     }
 
-    function renderTrainerTable(unlockedList, hiddenList) {
+    function renderTrainerTable(unlockedList, allowedList) {
       const tbody = document.getElementById('trainerTableBody');
       tbody.innerHTML = '';
 
       ALL_CARD_IDS.forEach(({ id, set }) => {
-        const isHidden = hiddenList.includes(id);
+        const isAlwaysVisible = id === ALWAYS_VISIBLE_CARD;
+        const isAllowed = isAlwaysVisible || allowedList.includes(id);
         const isUnlocked = unlockedList.includes(id);
         const tr = document.createElement('tr');
 
@@ -866,32 +799,33 @@
         tdSet.textContent = SET_NAMES[set] || set;
 
         const tdStatus = document.createElement('td');
-        tdStatus.textContent = isUnlocked ? 'Freigegeben' : 'Nicht freigegeben';
+        tdStatus.textContent = isUnlocked ? 'Aufgedeckt' : 'Zugedeckt';
 
         const tdVis = document.createElement('td');
         const group = document.createElement('div');
         group.className = 'choice-group';
 
-        const showLabel = document.createElement('label');
-        const showRadio = document.createElement('input');
-        showRadio.type = 'radio';
-        showRadio.name = `vis_${id}`;
-        showRadio.value = 'show';
-        showRadio.checked = !isHidden;
-        showLabel.appendChild(showRadio);
-        showLabel.appendChild(document.createTextNode('Einblenden'));
+        const allowLabel = document.createElement('label');
+        const allowRadio = document.createElement('input');
+        allowRadio.type = 'radio';
+        allowRadio.name = `allow_${id}`;
+        allowRadio.value = 'allow';
+        allowRadio.checked = isAllowed;
+        allowLabel.appendChild(allowRadio);
+        allowLabel.appendChild(document.createTextNode('Freigegeben'));
 
-        const hideLabel = document.createElement('label');
-        const hideRadio = document.createElement('input');
-        hideRadio.type = 'radio';
-        hideRadio.name = `vis_${id}`;
-        hideRadio.value = 'hide';
-        hideRadio.checked = isHidden;
-        hideLabel.appendChild(hideRadio);
-        hideLabel.appendChild(document.createTextNode('Ausblenden'));
+        const blockLabel = document.createElement('label');
+        const blockRadio = document.createElement('input');
+        blockRadio.type = 'radio';
+        blockRadio.name = `allow_${id}`;
+        blockRadio.value = 'block';
+        blockRadio.checked = !isAllowed;
+        blockRadio.disabled = isAlwaysVisible;
+        blockLabel.appendChild(blockRadio);
+        blockLabel.appendChild(document.createTextNode(isAlwaysVisible ? 'Ausgeblendet (E1 Pflicht)' : 'Ausgeblendet'));
 
-        group.appendChild(showLabel);
-        group.appendChild(hideLabel);
+        group.appendChild(allowLabel);
+        group.appendChild(blockLabel);
         tdVis.appendChild(group);
 
         tr.appendChild(tdCard);
@@ -902,7 +836,7 @@
       });
     }
 
-    async function saveTrainerChildVisibility() {
+    async function saveTrainerChildWhitelist() {
       if (!trainerAuthenticated) return;
       const name = document.getElementById('trainerChildName').value.trim();
       if (!name) {
@@ -910,30 +844,31 @@
         return;
       }
 
-      const nextHidden = [];
+      const nextAllowed = [ALWAYS_VISIBLE_CARD];
       ALL_CARD_IDS.forEach(({ id }) => {
-        const checked = document.querySelector(`input[name="vis_${id}"]:checked`);
-        if (checked && checked.value === 'hide') {
-          nextHidden.push(id);
+        if (id === ALWAYS_VISIBLE_CARD) return;
+        const checked = document.querySelector(`input[name="allow_${id}"]:checked`);
+        if (checked && checked.value === 'allow') {
+          nextAllowed.push(id);
         }
       });
 
       const statusEl = document.getElementById('trainerStatus');
       try {
         const docRef = db.collection("players").doc(name);
-        await docRef.set({ hiddenCards: nextHidden }, { merge: true });
+        await docRef.set({ allowedCards: nextAllowed }, { merge: true });
 
         trainerChildName = name;
-        trainerChildHidden = nextHidden;
+        trainerChildAllowed = nextAllowed;
 
         if (currentPlayer === name) {
-          hiddenCards = [...nextHidden];
+          allowedCards = [...nextAllowed];
           updateUI();
         }
 
-        statusEl.textContent = `Gespeichert für „${name}“ (${nextHidden.length} Karten dauerhaft ausgeblendet).`;
+        statusEl.textContent = `Gespeichert für „${name}“ (${nextAllowed.length} Karten im Grid freigegeben; Aufdecken erfolgt im Spielerbereich).`;
       } catch (e) {
-        console.error("Fehler beim Speichern der Sichtbarkeit:", e);
+        console.error("Fehler beim Speichern der Freigabe:", e);
         statusEl.textContent = "Fehler beim Speichern in Firestore.";
       }
     }
@@ -953,12 +888,17 @@
         if (doc.exists) {
           const data = doc.data();
           unlockedCards = Array.isArray(data.unlocked) ? data.unlocked : [];
-          hiddenCards = Array.isArray(data.hiddenCards) ? data.hiddenCards : [];
+          // Neue Spieler / Profile ohne allowedCards sehen nur E1 (plus ggf. bereits freigeschaltete Karten bei Altprofilen)
+          if (Array.isArray(data.allowedCards)) {
+            allowedCards = normalizeAllowedList(data.allowedCards);
+          } else {
+            allowedCards = normalizeAllowedList(unlockedCards);
+          }
         } else {
-          // Erstelle neuen Spieler ohne automatische Freischaltungen (Trainer gibt Karten frei)
+          // Neuer Spieler: nur E1 im Grid sichtbar, nichts automatisch aufgedeckt
           unlockedCards = [];
-          hiddenCards = [];
-          await docRef.set({ unlocked: unlockedCards, hiddenCards: hiddenCards });
+          allowedCards = [ALWAYS_VISIBLE_CARD];
+          await docRef.set({ unlocked: unlockedCards, allowedCards: allowedCards });
         }
         updateUI();
       } catch (e) {
@@ -970,7 +910,7 @@
       const container = slots[0]?.parentElement;
       const slotList = Array.from(slots);
 
-      // Freigeschaltete Karten zuerst, danach gesperrte; innerhalb der Gruppen nach Karten-ID sortiert
+      // Freigeschaltete Karten zuerst, danach zugedeckte; innerhalb der Gruppen nach Karten-ID sortiert
       slotList.sort((a, b) => {
         const idA = a.getAttribute('data-card') || '';
         const idB = b.getAttribute('data-card') || '';
@@ -986,7 +926,7 @@
       slotList.forEach(slot => {
         const cardId = slot.getAttribute('data-card');
         const img = slot.querySelector('img');
-        const isUnlocked = unlockedCards.includes(cardId);
+        const isUnlocked = currentPlayer ? unlockedCards.includes(cardId) : false;
 
         if (isUnlocked) {
           img.src = `Karten/Aufgedeckt/${cardId}.jpg`;
@@ -1001,7 +941,7 @@
         }
       });
 
-      applyFilters();
+      applyVisibility();
     }
 
     // Sparkle-Animation starten und in Dauerschleife halten
@@ -1072,20 +1012,14 @@
       if (zoomPassInput.value === MASTER_PASS) {
         if (!currentPlayer) {
           const fallbackName = document.getElementById('playerName').value.trim();
-          if (fallbackName) {
-            currentPlayer = fallbackName;
-            document.getElementById('currentUserDisplay').textContent = "Spieler: " + currentPlayer;
-          } else {
-            currentPlayer = "Gast";
-            document.getElementById('currentUserDisplay').textContent = "Spieler: " + currentPlayer;
-          }
+          currentPlayer = fallbackName || "Gast";
+          document.getElementById('currentUserDisplay').textContent = "Spieler: " + currentPlayer;
         }
 
         const slotToUnlock = activeSlot;
         hideZoomUnlockPanel();
         activeIsLockedZoom = false;
 
-        // Audio-Kontext durch Nutzerinteraktion entsperren
         sparkleSound.load();
         await runUnlockSequence(slotToUnlock);
       } else {
@@ -1111,7 +1045,6 @@
       const countdownOverlay = document.getElementById('countdownOverlay');
 
       try {
-        // 1. Countdown von 5 bis 1 (ohne "LOS!")
         if (countdownOverlay) {
           countdownOverlay.classList.add('active');
           for (let i = 5; i > 0; i--) {
@@ -1122,14 +1055,12 @@
           countdownOverlay.textContent = '';
         }
 
-        // 2. Zugedeckte Karte groß anzeigen (falls noch nicht offen) und 1 Sekunde warten
         pendingUnlockCardId = cardId;
         if (!activeClone) {
           showLargeCard(slot, null, false, false);
         }
         await new Promise(r => setTimeout(r, 1000));
 
-        // 3. Nach 1 Sekunde aufdecken, Sparkle.mp3 abspielen und Feuerwerk starten
         if (activeClone) {
           activeClone.src = `Karten/Aufgedeckt/${cardId}.jpg`;
           activeClone.classList.add('is-newly-unlocked');
@@ -1244,7 +1175,6 @@
       const finishingClone = activeClone;
       const finishingSlot = activeSlot;
 
-      // Falls es eine neu freigeschaltete Karte war: jetzt speichern und ins Grid einsortieren
       if (pendingUnlockCardId) {
         const cardIdToSave = pendingUnlockCardId;
         pendingUnlockCardId = null;
@@ -1253,7 +1183,6 @@
           unlockedCards.push(cardIdToSave);
         }
 
-        // Liste sofort neu sortieren, damit die Zielposition für die Verkleinerungs-Animation stimmt
         updateUI();
 
         try {
@@ -1306,6 +1235,9 @@
         positionZoomUnlockPanel(target);
       }
     });
+
+    // Initial: ausgeloggt nur E1 sichtbar
+    applyVisibility();
   </script>
 </body>
 </html>
