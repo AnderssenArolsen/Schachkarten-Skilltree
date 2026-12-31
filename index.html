@@ -336,12 +336,17 @@
     // DEIN PASSWORT HIER ÄNDERN:
     const MASTER_PASS = "Schach";
 
+    // Soundeffekt für das Aufdecken (liegt im Root-Ordner neben index.html)
+    const sparkleSound = new Audio("Sparkle.mp3");
+    sparkleSound.preload = "auto";
+
     const overlay = document.getElementById('zoomOverlay');
     const slots = document.querySelectorAll('.karte-slot');
 
     let activeSlot = null;
     let activeClone = null;
     let isAnimating = false;
+    let isRevealing = false;
     let sparkleInterval = null;
     let pendingUnlockCardId = null;
     let cardPendingUnlock = null; // Hält den Slot für das Passwort-Modal fest
@@ -462,6 +467,8 @@
         const slotToUnlock = cardPendingUnlock;
         closePassModal();
         if (slotToUnlock) {
+          // Audio-Kontext durch Nutzerinteraktion entsperren
+          sparkleSound.load();
           await runUnlockSequence(slotToUnlock);
         }
       } else {
@@ -483,6 +490,7 @@
       if (!currentPlayer || isUnlocking || isAnimating || activeClone) return;
 
       isUnlocking = true;
+      isRevealing = true;
       const countdownOverlay = document.getElementById('countdownOverlay');
 
       try {
@@ -497,13 +505,26 @@
           countdownOverlay.textContent = '';
         }
 
-        // 2. Karte im großen Zoom-Modus mit aufgedecktem Bild & Dauer-Sparkle anzeigen
+        // 2. Zugedeckte Karte groß anzeigen und 1 Sekunde warten
         pendingUnlockCardId = cardId;
-        showLargeCard(slot, `Karten/Aufgedeckt/${cardId}.jpg`, true);
+        showLargeCard(slot, null, false);
+        await new Promise(r => setTimeout(r, 1000));
+
+        // 3. Nach 1 Sekunde aufdecken, Sparkle.mp3 abspielen und Feuerwerk starten
+        if (activeClone) {
+          activeClone.src = `Karten/Aufgedeckt/${cardId}.jpg`;
+          activeClone.classList.add('is-newly-unlocked');
+        }
+
+        sparkleSound.currentTime = 0;
+        sparkleSound.play().catch(err => console.warn("Audio konnte nicht abgespielt werden:", err));
+
         startSparkleLoop();
+        isRevealing = false;
       } catch (e) {
         console.error("Fehler beim Freischalten:", e);
         isUnlocking = false;
+        isRevealing = false;
         pendingUnlockCardId = null;
         stopSparkleLoop();
       }
@@ -590,10 +611,12 @@
     }
 
     async function closeCard() {
-      if (isAnimating || !activeClone || !activeSlot) return;
+      if (isAnimating || isRevealing || !activeClone || !activeSlot) return;
       isAnimating = true;
 
       stopSparkleLoop();
+      sparkleSound.pause();
+      sparkleSound.currentTime = 0;
 
       const finishingClone = activeClone;
       const finishingSlot = activeSlot;
