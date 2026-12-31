@@ -4,6 +4,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta charset="UTF-8">
   <title>Schach-Skilltree – SV Anderssen Bad Arolsen</title>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
   <style>
     :root {
       --bg-color: #f4f4f6;
@@ -191,6 +196,20 @@
   <div class="zoom-overlay" id="zoomOverlay" aria-hidden="true"></div>
 
   <script>
+    // Firebase Konfiguration (Schachkarten-Skilltree)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBe6o5aRfDsMltlckQLAC2xxfWolNmNdzs",
+      authDomain: "schachkarten-arolsen.firebaseapp.com",
+      projectId: "schachkarten-arolsen",
+      storageBucket: "schachkarten-arolsen.firebasestorage.app",
+      messagingSenderId: "310973890066",
+      appId: "1:310973890066:web:7f8c1d1ff881c4db07e2cb"
+    };
+
+    // Firebase initialisieren
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
     const overlay = document.getElementById('zoomOverlay');
     const slots = document.querySelectorAll('.karte-slot');
 
